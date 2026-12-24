@@ -1,0 +1,118 @@
+export const NAMES = {
+  pig: ['Sir Oinksalot', 'Major Crackling', 'Hamlet', 'Trotsky', 'Private Rind', 'Chop Suey', 'Gen. Gammon', 'Colonel Lard', 'Swine Flew'],
+  frog: ['Croaky McHop', 'Hopalong', 'Ribbert', 'Sgt. Slime', 'Toadally Dave', 'Warty Pete', 'Lily Padsworth', 'Leapold', 'Bogdan'],
+  raccoon: ['Binjamin', 'Trashley', 'Bandit Bob', 'Dumpster Phil', 'Lootenant Fuzz', 'Rummage', 'Scraps', 'Garbo', 'Sir Steals'],
+  kitten: ['Mr. Biscuits', 'Clawdia', 'Purrnille', 'Fluff Sgt.', 'Cat Astrophe', 'Meowgatroid', 'Whiskers', 'Lady Hairball', 'Tuna'],
+  croc: ['Snappy', 'Chompsky', 'Allie Gator', 'Handbag', 'Joss Snaps', 'Big Teeth Keith', 'Swampson', 'Gnash', 'Dentist'],
+  penguin: ['Waddles', 'Admiral Flap', 'Tuxedo Ted', 'Iceberg Lettuce', 'Brrrnard', 'Capt. Slippy', 'Frosty Nigel', 'Eggward', 'Chilly Con Carl'],
+};
+// Every species has a comic persona. Each line has a recording in /voices, found by its exact text:
+// change a line and the game falls back to the browser's own voice for it.
+// Events: start, low (turn begins) / fire / hit, miss (own shot) / hurt, friendly, self (got hit by foe, friend, me)
+//         death, drown, crate, idle (skipped turn), heckle (enemy dawdles), win
+export const LINES = {
+  // A pompous old general whose war stories are all about lunch
+  pig: {
+    start: ["Right. I have a plan. It's mostly shouting.", "I've fought in nine wars. Six of them were buffets.", "Stand back. I'm about to be promoted, or exploded.", "My doctor said to avoid stress. So I shot him.", "In my day, we threw the ENTIRE cannon.", "Nobody panic. I have read half of a book about this.", "I didn't choose war. I got in the wrong queue for sausages."],
+    fire: ["This one's for my cousin Christopher P. Bacon!", "Compliments of the chef!", "I have no idea what this button does!", "Say hello to my little... actually, it's quite big!", "Fire! No, not you, Gerald!", "Mind your head! And the rest of you!"],
+    hit: ["Ha! Write that down! Spell my name right!", "I was aiming at somebody else, but I'll take it!", "That's going straight in my memoirs. Chapter one: Me.", "Did you see that? Tell me somebody saw that.", "Boom! And I did it with gravy on my glasses!"],
+    miss: ["I hit exactly what I was aiming at. The outdoors.", "That was a warning shot. I'm warning everyone that I can't aim.", "The hill started it.", "Blast! I was holding the map of a different war.", "In my defence, my eyes were closed."],
+    hurt: ["Ow! That was my good buttock!", "How dare you! I've got a certificate!", "I'm hit! Tell my lunch I love it!", "Something's leaking! Oh. It's just soup.", "I'm not crying! I'm seasoning myself!"],
+    friendly: ["Wrong pig, you absolute turnip!", "We share a bathroom, Kevin! I know where your toothbrush lives!", "That's it. You're off my birthday list."],
+    self: ["Nobody saw that. That's an order.", "I have defeated myself. Truly, a worthy opponent.", "Tactical self-destruction! Very advanced!"],
+    low: ["It's only a flesh wound. Unfortunately, I'm all flesh.", "I can see a light! Oh, it's the fridge.", "I'm fine! I didn't need that leg. It was decorative."],
+    death: ["Tell my wife... I hid the good biscuits.", "Delete... my browser history.", "I regret nothing! Except the salad.", "So this is how it ends. On an empty stomach.", "I leave everything... to the pudding."],
+    drown: ["I can't swim! I lied on my CV!", "Help! I'm becoming soup!", "I've just had lunch! I was supposed to wait thirty minutes!"],
+    crate: ["For me? It's not even my birthday! Is it? Nobody tells me anything!", "Please be cheese. Please be cheese.", "Finders keepers! That's the only law I know!"],
+    idle: ["I'm not lazy. I'm ambushing them very, very slowly.", "I shall now do nothing, with great authority."],
+    heckle: ["Any day now! I've got a casserole in the oven!", "Is he frozen? Has somebody unplugged him?", "I've seen puddles with more ambition!", "Shoot, or get off my lawn!"],
+    win: ["Victory! Fetch the big trousers!", "We won! I'd like to thank me!", "History will remember this day. I won't. I'm hopeless with dates."],
+  },
+  // A wellness guru, one deep breath away from a full breakdown
+  frog: {
+    start: ["Breathe in. Breathe out. Blow someone up.", "My therapist says I should let go of things. So, here's a grenade.", "I'm at peace with the universe. Not with you, though. You're on a list.", "Today I choose violence. Mindfully.", "A princess kissed me once. She became a frog. We don't talk about it.", "I did yoga this morning. Now I'm flexible and furious.", "The journey of a thousand miles begins with a rocket launcher."],
+    fire: ["Namaste, sucker!", "I'm releasing my negative energy! At you!", "Accept this gift from the universe!", "This is a safe space! For me!", "Let it go! Let it go right into his face!", "Inhale! Exhale! Explode!"],
+    hit: ["I felt that in my chakras. You felt it in your everything.", "And that is what we call... closure.", "Wow. I feel so much lighter. You look flatter.", "Karma! It's like a boomerang, but I threw it!", "I'm not angry. I'm just extremely accurate."],
+    miss: ["There are no mistakes. Only... no, that was a mistake.", "The real target was the friends we made along the way.", "I'm calm. I'm calm. I AM SO CALM!", "I manifested that wrong.", "I forgive myself. I do not forgive the wind."],
+    hurt: ["Ow! My inner peace! And my outer leg!", "I sense hostility! Mostly because I'm on fire!", "You have harmed my aura! It was new!", "That is NOT a healthy way to express yourself!", "I'm going to need a much bigger candle!"],
+    friendly: ["Your energy is terrible, and so is your aim!", "We did a trust fall together! This is worse!", "I'm removing you from the group chat."],
+    self: ["I needed to work on myself. Not like that.", "I am my own worst enemy. And I'm winning.", "Ah. So THAT end goes forward."],
+    low: ["I'm not dying. I'm downsizing.", "My life flashed before my eyes. It was mostly flies.", "Somebody get me a doctor. Or a smoothie."],
+    death: ["I'm becoming one with everything. Mostly the ground.", "Finally... a proper rest.", "Leave a one star review... for this war.", "In my next life, I want to be a rock. Rocks have it easy.", "I have croaked. Go on. Laugh. I waited my whole life for that one."],
+    drown: ["I'm a frog! How is this happening? I'M A FROG!", "This is so embarrassing. Please don't tell my tadpoles.", "I skipped one swimming lesson! ONE!"],
+    crate: ["The universe provides! And it uses bubble wrap!", "Ooh! Is it emotional support?", "I ordered inner peace. This is a bazooka. Even better."],
+    idle: ["I'm meditating. Do not shoot the meditating frog.", "Sometimes the bravest thing... is a nap."],
+    heckle: ["Take your time. I'm only ageing.", "I've watched moss make faster decisions.", "Trust your gut! Actually no, I've met your gut.", "Is this a turn, or a retreat?"],
+    win: ["We won! Everybody hug! Not you, you're sticky.", "Violence was never the answer. But it got full marks today.", "I'd like to thank my therapist. She quit."],
+  },
+  // A small-time crook, permanently one step ahead of his own lawyer
+  raccoon: {
+    start: ["Officially, I was never here. Unofficially, duck.", "My lawyer has advised me to stop talking. So anyway...", "I'm not saying I stole this bazooka. I'm saying it was lonely.", "Whatever they told you I did, I did it cheaper.", "Okay, new plan. Same as the old plan, but we don't get caught.", "I'm wanted in four gardens and a pizza shop.", "I know a guy who knows a guy. Both of them are me."],
+    fire: ["Special offer! One per customer!", "You didn't get this from me!", "Buy one, get one in the face!", "No receipt! No returns!", "It fell off a truck! Now it's falling on you!", "Heads up! It's slightly used!"],
+    hit: ["Nice! I already sold his shoes.", "Your Honour, he walked into it.", "That's gonna leave a mark. I can get you a good price on a mark.", "Oh! That's coming out of somebody's deposit!", "Quick, check his pockets! While he's still bouncing!"],
+    miss: ["That's what I get for buying a bazooka at a yard sale.", "I hit a rock. That rock owed me money.", "Relax! That was the free trial!", "You can't prove I aimed that.", "Okay, who put the ground there?"],
+    hurt: ["Hey! Watch the merchandise!", "Ow! I'm calling my lawyer! He's in the bin!", "Not the face! It's on all the posters!", "I'm suing! What's your name? Spell it!", "That tail was a rental!"],
+    friendly: ["You're supposed to rob me, not shoot me!", "Kevin! I know where you bury your sandwiches!", "Fine. You're out of the will. I stole a very nice will."],
+    self: ["I did that for the insurance.", "Don't look at me! I was framed! By me!", "Well, that's one way to destroy the evidence."],
+    low: ["I'm held together with tape. And it's not my tape.", "I'm okay. I found a spare kidney last week.", "If I die, my real name is... also none of your business."],
+    death: ["Tell the police... it was Kevin.", "The money is buried under the... urgh.", "I'm not dead. I'm just avoiding taxes.", "Tell my wife I love her. Tell my other wife... nothing.", "Put me out with the recycling. I want to come back as a scooter."],
+    drown: ["I can't go to jail! And I can't swim! This is a nightmare!", "My phone! It's not even my phone!", "Quick! Somebody steal me a boat!"],
+    crate: ["Oh, look! Something I definitely already owned!", "Free stuff! My favourite price!", "It's not stealing if you run!"],
+    idle: ["I'm just standing here. That's legal. I checked.", "Act natural. Nobody knows we're in a war."],
+    heckle: ["Come on! I've got a robbery at nine!", "While you were thinking, I stole your wallet.", "Hurry up! I'm paying for parking! Okay, I'm not, but still!", "I've done prison time shorter than this turn!"],
+    win: ["We won! Everybody act surprised, and grab the furniture!", "Crime pays! And it pays in cash!", "Drinks are on me! Well, they're in my coat!"],
+  },
+  // A tiny aristocratic psychopath. The voice says tea party, the eyes say trial
+  kitten: {
+    start: ["I'm adorable. It's how I get close.", "I woke up from a nap for this. Somebody has to die.", "Humans think I'm purring. I'm counting my enemies.", "Today I shall destroy a nation. And then a sofa.", "I had a nice thought once. I coughed it up on the rug.", "Look at my little paws. They have done terrible things.", "Bow before me. Lower. I'm very small."],
+    fire: ["Oopsie!", "This is for the bath!", "I'm knocking you off the table of life!", "Fetch! Oh wait, that's for idiots.", "Look at me! I'm helping!", "Kisses! Explosive ones!"],
+    hit: ["Did that hurt? Good. I'll do it again.", "Oh no. Anyway.", "I didn't even stop licking my paw.", "Aww. He's made a little crater. How sweet.", "I'm going to bring that to your pillow later."],
+    miss: ["I meant to do that. Stop looking at me.", "I saw a bird. This war is not my priority.", "I got bored. You're all very boring.", "You will tell no one of this. I know where you sleep. I sleep there too.", "The ground looked at me funny."],
+    hurt: ["You touched my belly! NOBODY touches my belly!", "How DARE you! I'm on calendars!", "I will be sick in your shoes! Both of them!", "My fur! It took nine hours to lick that!", "You have made a very small, very powerful enemy."],
+    friendly: ["You did that on purpose. I would know. I would have.", "Traitor! I shared my box with you!", "I'm not mad. I'll just sit on your face at three in the morning."],
+    self: ["I was testing gravity. It works.", "I meant to do that. I'm very mysterious.", "Nobody laugh. The first one to laugh loses an ankle."],
+    low: ["That's eight lives gone. Six of them were curtains.", "I require a doctor. And a tiny violin.", "I'm not limping. I'm being dramatic."],
+    death: ["I'll be back. I've got eight more of these.", "Avenge me. Or don't. I was never that fond of you.", "I was too beautiful... for this budget.", "Clear... my litter tray.", "At last. Uninterrupted sleep."],
+    drown: ["WATER! IT'S THE BATH! IT'S THE BIG BATH!", "I hate this! I hate this in every direction!", "I'm wet! Somebody will be scratched for this!"],
+    crate: ["A present? Lovely. I'll be in the box.", "You may leave the offering, and back away.", "Throw away the weapon. I want the cardboard."],
+    idle: ["No.", "I could do something. But I'm in a sunny spot."],
+    heckle: ["I've had naps shorter than this. I've had LIVES shorter than this.", "Hurry up, or I'll start pushing things off the island.", "Are you thinking? It looks painful.", "Yawn. I've already won this in my head. Twice."],
+    win: ["As expected. Now open the tin.", "I have conquered the island! I'm bored of it! Next!", "Kneel, peasants! And scratch behind my left ear."],
+  },
+  // Enormous, terrifying and extremely sensitive
+  croc: {
+    start: ["Everyone thinks I'm scary. I made cupcakes.", "I'm not crying. I'm a crocodile. It's a whole thing.", "I don't want to hurt anyone. But I've already paid for the bullets.", "I've got eighty teeth, and not one friend to floss with.", "Sorry in advance. I baked an apology.", "People say I'm cold blooded. That's a medical condition, Susan.", "My mum packed my lunch. It was a Tuesday. I mean, it was called Tuesday."],
+    fire: ["Sorry! Sorry! So sorry!", "This hurts me more than... no, it's definitely you!", "Catch! Oh no, don't catch!", "This is for not coming to my party!", "Special delivery! Handle with care!", "I wrote your name on it! In glitter!"],
+    hit: ["Oh no! Are you okay? Did I win?", "I feel terrible. But also, wow!", "I'll send flowers. To both halves.", "That's for calling me a handbag!", "Yay! I mean... how awful."],
+    miss: ["My arms are tiny! You try it!", "I'm a failure. A big, green, bumpy failure.", "It's fine. I'll just think about this every night, forever.", "I closed my eyes. I don't like loud noises.", "Maybe the real enemy is my self-esteem."],
+    hurt: ["Ow! I was just starting to like you!", "Why is everyone so mean on this island?", "That's going in my diary! In capital letters!", "Not the snout! I kiss my mother with that snout!", "I'm telling my mum! She's nine metres long!"],
+    friendly: ["But I knitted you a scarf!", "I thought we were best friends! I had bracelets made!", "Is this about the cupcakes? You said you liked the cupcakes!"],
+    self: ["Even I'm being mean to me now!", "Ouch! I didn't deserve that. Or did I? No. Maybe.", "I bit myself once. This was worse."],
+    low: ["I'm okay. I just need a hug and most of my blood.", "If I don't make it, somebody please water my plants.", "Everything hurts. Especially what you said earlier."],
+    death: ["Did anyone here... actually like the cupcakes?", "Please... don't make me into shoes. I'm not even a nice size.", "Tell my goldfish... I'm sorry. And that he was delicious.", "Will you all come to my funeral? There will be snacks.", "See you later... alligator. No. Wait. I had a better one..."],
+    drown: ["I live in water! Why is this happening?", "Oh no! I forgot I had the heavy lunch!", "Mum! Come and get me!"],
+    crate: ["Is this for me? Nobody ever gets me anything!", "I love it! What is it? I don't care! I love it!", "I ate the box. Was that the present?"],
+    idle: ["I'll just stay here and be a log. Logs don't get hurt.", "I'm having some me time. Please respect the me time."],
+    heckle: ["Take your time! No pressure! Everyone's staring, though!", "Are you okay? Do you want to talk about it?", "I don't want to be rude. But I have grown a new tooth.", "You can do it! Statistically, somebody has to!"],
+    win: ["We won! Group hug! Why is everyone running?", "I did it, Mum! I did a violence!", "Everybody's invited to my party! Please come this time!"],
+  },
+  // Middle management. The war is just another meeting that could have been an email
+  penguin: {
+    start: ["Per my last grenade...", "Let's circle back to that hill, and remove it.", "This war could have been an email.", "I've put this explosion in everyone's calendar.", "Good morning, team. Some of you will not be here for lunch.", "I'm wearing a tuxedo in a battlefield, because I respect the process.", "Let's take this offline. Permanently."],
+    fire: ["Please find attached!", "Sending this over now! High priority!", "You're being let go! In several directions!", "Quick bit of feedback for you!", "As discussed!", "Reply all!"],
+    hit: ["Your position has been terminated. So has the ground under it.", "Excellent. That's going in my annual review.", "I'm pleased to announce some restructuring. Of your face.", "Target achieved. Please update the spreadsheet.", "Does anyone have questions? No? He doesn't seem to."],
+    miss: ["I blame the marketing department.", "Let's not call it a miss. Let's call it a learning opportunity.", "That was out of scope.", "Can everyone see my screen? No? Good.", "I'll have someone else apologise for that."],
+    hurt: ["Ow! I'll be raising this with Human Resources! And there are no humans!", "This tuxedo was dry clean only!", "This is not in my job description!", "I'm marking that as... unprofessional!", "I'd like to speak to whoever is in charge of explosions!"],
+    friendly: ["This will be reflected in your bonus.", "Kevin. My office. Now. It's that hole over there.", "I said team building! Not team bombing!"],
+    self: ["I appear to have fired myself.", "I would like to un-send that.", "Let's keep that one out of the minutes."],
+    low: ["I'm at ten percent, and nobody brought a charger.", "I'd like to use my sick day. All of them.", "I'm working from the floor today."],
+    death: ["I'm out of office. Forever.", "Somebody... cancel my gym membership.", "Finally. A meeting I can leave early.", "Tell my family... I was in the middle of a spreadsheet.", "I always dreamed of flying. This is... mostly the other thing."],
+    drown: ["I'm literally a penguin. This is a branding disaster.", "The company is going under! And so am I!", "I would like to float an idea! Help! That's the idea!"],
+    crate: ["Ah, the budget has been approved.", "Finally! I requested this in March!", "Is it a stapler? Oh. It's a missile. That works too."],
+    idle: ["I'm on my break. It's a legal requirement.", "I'll be delegating this turn to nobody."],
+    heckle: ["Just checking in on this. Any update?", "We only have the island booked until five.", "I've sat through budget meetings with more action.", "Friendly reminder that you are holding a bomb."],
+    win: ["Great work, everyone. There will be no raise.", "We won! I've scheduled the joy for four thirty.", "Synergy! I still don't know what it means!"],
+  },
+};
+// Recording file name for a line
+export const voiceKey = (sp, s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return sp + '_' + h.toString(36); };
