@@ -45,7 +45,7 @@ export class Touch {
     const end = e => P.delete(e.pointerId); cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   }
   update() {
-    const G = this.c.G; if (!G) return; const W = WEAPONS[G.weapon], on = this.c.mine || (G.state === 'action' && G.retreat > 0 && G.active?.team.human && !G.active.dead), key = [on, this.c.mine && !G.fired, G.weapon, G.fuse].join();
-    if (key === this.key) return; this.key = key; this.app.ui.hud.classList.toggle('mine', !!on); this.fire.classList.toggle('off', !(this.c.mine && !G.fired)); this.fuse.style.display = W?.fuse ? '' : 'none'; this.fuse.textContent = G.fuse + 's'; this.fire.textContent = { target: 'Strike', melee: 'Whack', drop: 'Drop', jet: 'Fly', skip: 'Skip' }[W?.kind] || 'Fire';
+    const G = this.c.G; if (!G) return; const W = WEAPONS[G.weapon], on = this.c.mine || (G.state === 'action' && G.retreat > 0 && G.active?.team.human && !G.active.dead), key = [on, this.c.mine && !G.fired, G.weapon, G.fuse, !!G.active?.rope].join();
+    if (key === this.key) return; this.key = key; this.app.ui.hud.classList.toggle('mine', !!on); this.fire.classList.toggle('off', !(this.c.mine && !G.fired)); this.fuse.style.display = W?.fuse ? '' : 'none'; this.fuse.textContent = G.fuse + 's'; this.fire.textContent = { target: 'Strike', melee: 'Whack', drop: 'Drop', jet: 'Fly', skip: 'Skip', wave: 'Honk', cone: 'Scream', dash: 'Charge', hook: G.active?.rope ? 'Let go' : 'Hook' }[W?.kind] || 'Fire';
   }
 }

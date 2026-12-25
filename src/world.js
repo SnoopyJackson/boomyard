@@ -12,7 +12,8 @@ const smin = (a, b, k) => -smax(-a, -b, k);
 const wait = () => new Promise(r => setTimeout(r, 0));
 
 export class World {
-  constructor(renderer, biomeId, flat, seed, quality) {
+  constructor(renderer, biomeId, flat, seed, quality, size) {
+    this.k = { small: .74, large: 1.34 }[size] || 1; // island width compared with normal
     this.r = renderer; this.id = biomeId; this.b = BIOMES[biomeId]; this.flat = flat; this.seed = seed; this.q = quality;
     this.scene = new THREE.Scene(); this.rand = rng(seed); this.no = new Noise(seed); this.level = 0; this.targetLevel = 0; this.props = []; this.flying = [];
   }
@@ -22,60 +23,63 @@ export class World {
     U.uSunDir.value.set(Math.sin(b.sun[0]) * Math.cos(b.sun[1]), Math.sin(b.sun[1]), Math.cos(b.sun[0]) * Math.cos(b.sun[1])).normalize();
     if (this.flat) { U.uSunDir.value.z = Math.abs(U.uSunDir.value.z) + .25; U.uSunDir.value.normalize(); }
     U.uSunCol.value.set(b.sunCol).multiplyScalar(b.sunI); U.uCloud.value = b.sky.cloud;
-    this.sky = makeSky(b); this.sky.scale.setScalar(10);
+    this.sky = makeSky(b, this.flat); this.sky.scale.setScalar(10);
     const ps = new THREE.Scene(), sk = this.sky.clone(); ps.add(sk); const pm = new THREE.PMREMGenerator(this.r); this.envRT = pm.fromScene(ps, .02, .1, 100); pm.dispose();
     S.environment = this.envRT.texture; S.environmentIntensity = b.amb; S.add(this.sky);
-    const sun = this.sun = new THREE.DirectionalLight(b.sunCol, b.sunI), H = this.flat ? 82 : 76; sun.castShadow = true; sun.shadow.mapSize.setScalar(this.q.shadow);
-    Object.assign(sun.shadow.camera, { left: -H, right: H, top: H * (this.flat ? .62 : .95), bottom: -H * (this.flat ? .62 : .95), near: 10, far: 330 }); sun.shadow.normalBias = .09; sun.shadow.bias = -.0004; sun.shadow.radius = 2.2;
+    const sun = this.sun = new THREE.DirectionalLight(b.sunCol, b.sunI), H = (this.flat ? 82 : 76) * this.k; sun.castShadow = true; sun.shadow.mapSize.setScalar(this.q.shadow);
+    Object.assign(sun.shadow.camera, { left: -H, right: H, top: this.flat ? 51 : H * .95, bottom: this.flat ? -51 : -H * .95, near: 10, far: 330 }); sun.shadow.normalBias = .09; sun.shadow.bias = -.0004; sun.shadow.radius = 2.2;
     sun.position.copy(U.uSunDir.value).multiplyScalar(170); sun.target.position.set(0, this.flat ? 15 : 6, 0); sun.position.add(sun.target.position); S.add(sun, sun.target);
     S.add(new THREE.HemisphereLight(b.sky.hor, b.under.c[1], .35));
     progress(.15, 'Piling up dirt'); await wait();
-    const f = this.field = new Field(this.flat ? { nx: 292, ny: 128, nz: 23, s: .55, ox: -80, oy: -8, oz: -6.05, flat: true } : { nx: 150, ny: 56, nz: 150, s: 1, ox: -74.5, oy: -8, oz: -74.5 });
+    const N = Math.round((this.flat ? 292 : 150) * this.k), f = this.field = new Field(this.flat ? { nx: N, ny: 128, nz: 23, s: .55, ox: -(N - 1) * .275, oy: -8, oz: -6.05, flat: true } : { nx: N, ny: 56, nz: N, s: 1, ox: -(N - 1) / 2, oy: -8, oz: -(N - 1) / 2 });
     f.fill(this.flat ? this.shape2() : this.shape3());
-    this.half = this.flat ? 74 : 66; if (this.stage) this.level3();
+    this.half = (this.flat ? 74 : 66) * this.k; if (this.stage) this.level3();
     progress(.45, 'Baking the scenery'); await wait();
     this.mat = f.material = terrainMaterial(this.r, b, this.flat, this.q); f.buildAll(); S.add(f.group);
-    this.half = this.flat ? 74 : 66;
     this.makeHeight(); this.water = makeWater(b, this.hTex, new THREE.Vector4(f.ox, this.flat ? -8 : f.oz, f.nx * f.s, this.flat ? 16 : f.nz * f.s)); S.add(this.water);
     this.backdrop();
     progress(.65, 'Planting suspicious bushes'); await wait();
     this.plant(); this.makeGrass(); progress(.8, 'Waking the troops'); await wait();
   }
+  // Bowl with a raised lip. d is the distance from the middle, 1 at the lip
+  crater(c, d) { return d < 1 ? c.h * (1.3 * d * d - 1) : d < 1.7 ? c.h * .3 * (1 - smooth(1, 1.7, d)) : 0; }
   shape3() {
-    const n = this.no, g = this.b.gen, f = this.field, R = 66, hs = new Float32Array(f.nx * f.nz).fill(NaN), r = this.rand, arches = [], blobs = [];
+    const n = this.no, g = this.b.gen, f = this.field, k = this.k, R = 66 * k, hs = new Float32Array(f.nx * f.nz).fill(NaN), r = this.rand, arches = [], blobs = [], pits = Array.from({ length: Math.round((g.crater || 0) * k * k) }, () => { const a = r() * 6.28, d = Math.sqrt(r()) * 54 * k, q = 4 + r() * r() * 12; return { x: Math.cos(a) * d, z: Math.sin(a) * d, r: q, h: q * .42 }; });
     const H = (x, z) => {
       const rr = Math.hypot(x, z) / R + n.fbm2(x * .025, z * .025, 3) * .32, m = 1 - smooth(.5, 1, rr);
       const hill = n.fbm2(x * g.freq + 9, z * g.freq, 4) * 1.7 + .32, ri = Math.pow(Math.max(0, n.ridge2(x * .016 + 3, z * .016 - 8, 4)), 2.2);
       let h = -7 + m * (10 + Math.max(-.12, hill) * g.amp + ri * g.ridge * 1.6);
       if (g.mesa) { const t = 4.2, q = h / t, k = Math.floor(q); if (h > 2) h = lerp(h, (k + smooth(.55, .95, q - k)) * t + .6, .8); }
+      for (const c of pits) { const d = Math.hypot(x - c.x, z - c.z) / c.r; if (d < 1.7) h = Math.max(Math.min(h, 1.6), h + this.crater(c, d) * m); }
       return h;
     };
     this.H = H;
-    for (let i = 0; i < g.arch; i++) { const a = r() * 6.28, d = 14 + r() * 30, x = Math.cos(a) * d, z = Math.sin(a) * d; arches.push({ x, y: H(x, z) + .5, z, R: 5.5 + r() * 4, r: 1.5 + r() * .9, c: Math.cos(a + 1), s: Math.sin(a + 1) }); }
-    for (let i = 0; i < 5; i++) { const a = r() * 6.28, d = 10 + r() * 38, x = Math.cos(a) * d, z = Math.sin(a) * d; blobs.push({ x, z, y: H(x, z) + 3, h: 6 + r() * 6, r: 3 + r() * 2.5 }); }
+    for (let i = 0; i < Math.round(g.arch * k * k); i++) { const a = r() * 6.28, d = (14 + r() * 30) * k, x = Math.cos(a) * d, z = Math.sin(a) * d; arches.push({ x, y: H(x, z) + .5, z, R: 5.5 + r() * 4, r: 1.5 + r() * .9, c: Math.cos(a + 1), s: Math.sin(a + 1) }); }
+    for (let i = 0; i < Math.round(5 * k * k); i++) { const a = r() * 6.28, d = (10 + r() * 38) * k, x = Math.cos(a) * d, z = Math.sin(a) * d; blobs.push({ x, z, y: H(x, z) + 3, h: 6 + r() * 6, r: 3 + r() * 2.5 }); }
     return (x, y, z) => {
       const i = Math.round((x - f.ox) / f.s) + f.nx * Math.round((z - f.oz) / f.s); let h = hs[i]; if (h !== h) h = hs[i] = H(x, z);
       let v = (h - y) * .72;
       for (const b of blobs) { const d = Math.hypot(x - b.x, z - b.z); if (d < b.r + 6) v = smax(v, Math.min(b.r - d + n.n3(x * .2, y * .25, z * .2) * 1.8, (b.y + b.h * .5 - y)), 1.8); }
       for (const a of arches) { const dx = x - a.x, dz = z - a.z, u = dx * a.c + dz * a.s, w = -dx * a.s + dz * a.c, dy = y - a.y; const q = Math.hypot(u, dy * 1.05) - a.R; if (Math.abs(q) < 7 && Math.abs(w) < 7) v = smax(v, a.r + n.n3(x * .3, y * .3, z * .3) * .9 - Math.hypot(q, w), 1.6); }
-      if (v > -6 && v < 6) v += n.fbm3(x * .11, y * .14, z * .11, 3) * 3.4 * smooth(-3, 6, y);
+      if (v > -6 && v < 6) v += n.fbm3(x * .11, y * .14, z * .11, 3) * 3.4 * (g.rough ?? 1) * smooth(-3, 6, y);
       return v;
     };
   }
   shape2() {
-    const n = this.no, g = this.b.gen, r = this.rand, f = this.field, hs = [], isl = [], L = 74;
+    const n = this.no, g = this.b.gen, r = this.rand, f = this.field, hs = [], isl = [], k = this.k, L = 74 * k, ni = Math.max(2, Math.round((3 + g.arch * .6) * k)), pits = Array.from({ length: Math.round((g.crater || 0) * .55 * k) }, () => { const q = 4 + r() * 8; return { x: (r() * 2 - 1) * 58 * k, r: q, h: q * .5 }; });
     const H = x => {
       const e = Math.abs(x) / L, m = 1 - smooth(.8, 1, e + n.n2(x * .05, 3) * .06);
       let h = -7 + m * (17 + n.fbm2(x * g.freq * 1.1 + 5, 1.7, 4) * g.amp * 2.5 + Math.pow(Math.max(0, n.ridge2(x * .02 + 9, 4.4, 3)), 2) * g.ridge * 1.5);
       if (g.mesa) { const t = 5, q = h / t, k = Math.floor(q); if (h > 2) h = lerp(h, (k + smooth(.5, .95, q - k)) * t, .85); }
+      for (const c of pits) { const d = Math.abs(x - c.x) / c.r; if (d < 1.7) h = Math.max(Math.min(h, 2), h + this.crater(c, d) * m); }
       return Math.min(h, 46);
     };
     this.H = H;
-    for (let i = 0; i < 3 + g.arch * .6; i++) { const x = lerp(-56, 56, (i + r()) / (3 + g.arch * .6)); isl.push({ x, y: Math.min(50, Math.max(H(x) + 9 + r() * 7, 18)), a: 6 + r() * 7, b: 2.2 + r() * 1.8 }); }
+    for (let i = 0; i < ni; i++) { const x = lerp(-56 * k, 56 * k, (i + r()) / ni); isl.push({ x, y: Math.min(50, Math.max(H(x) + 9 + r() * 7, 18)), a: 6 + r() * 7, b: 2.2 + r() * 1.8 }); }
     return (x, y, z) => {
       const i = Math.round((x - f.ox) / f.s); let h = hs[i]; if (h === undefined) h = hs[i] = H(x);
       let v = (h - y) * .72;
-      if (v > -6) v += n.fbm3(x * .1, y * .12, 5.5, 3) * 4.2 * smooth(-2, 6, y);
+      if (v > -6) v += n.fbm3(x * .1, y * .12, 5.5, 3) * 4.2 * (g.rough ?? 1) * smooth(-2, 6, y);
       if (v > -4 && y > 2) { const c = Math.abs(n.fbm2(x * .042 + 31, y * .062, 3)); v = Math.min(v, lerp(6, (c - .055) * 26, g.cave) + smooth(7, 2, y) * 6); }
       for (const q of isl) { const dx = (x - q.x) / q.a, dy = (y - q.y) / (y > q.y ? q.b * .7 : q.b * 1.7); const d = (1 - Math.hypot(dx, dy)) * q.b + n.n3(x * .25, y * .3, 2) * 1.1; if (d > v) v = d; }
       const w = 4.1 + n.n3(x * .16, y * .16, 9) * .8 + n.n3(x * .5, y * .5, 4) * .3 - Math.abs(z);
@@ -97,7 +101,7 @@ export class World {
   }
   backdrop() { // distant land so the horizon is never empty
     const n = this.no, P = [], I = [], N = [], X = [], A = 220, R = 46, r0 = this.flat ? 120 : 190;
-    const h = (r, a) => { const x = Math.cos(a) * r, z = Math.sin(a) * r, t = smooth(r0 * 1.1, r0 * 2.6, r), isle = n.fbm2(x * .004 + 40, z * .004, 3) * 2.2 + .12; return -9 + t * Math.max(0, isle + (r > 520 ? .35 : 0)) * (60 + 55 * Math.max(0, n.ridge2(x * .008, z * .008, 5))) + n.fbm2(x * .03, z * .03, 4) * 8 * t; };
+    const h = (r, a) => { const x = Math.cos(a) * r, z = Math.sin(a) * r, t = smooth(r0 * 1.1, r0 * 2.6, r), isle = n.fbm2(x * .004 + 40, z * .004, 3) * 2.2 + .12; return -9 + t * Math.max(0, isle + (r > 520 ? .35 : 0)) * (60 + 55 * Math.max(0, n.ridge2(x * .008, z * .008, 5))) * (this.flat && this.b.sky.earth ? .42 : 1) + n.fbm2(x * .03, z * .03, 4) * 8 * t; };
     for (let i = 0; i <= R; i++) for (let j = 0; j < A; j++) { const r = r0 * Math.pow(6, i / R), a = j / A * 6.28318, y = h(r, a); P.push(Math.cos(a) * r, y, Math.sin(a) * r); X.push(0, 1, 0); }
     for (let i = 0; i < R; i++) for (let j = 0; j < A; j++) { const a = i * A + j, q = i * A + (j + 1) % A; I.push(a, q, a + A, q, q + A, a + A); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aux', new THREE.Float32BufferAttribute(X, 3)); g.setIndex(I); g.computeVertexNormals();
@@ -107,7 +111,7 @@ export class World {
   plant() {
     const r = this.rand, f = this.field, dens = this.q.props;
     for (const [kind, count] of Object.entries(this.b.props)) {
-      const small = ['flower', 'fern', 'shroomlet', 'shrub', 'bush'].includes(kind), tree = ['oak', 'jtree', 'palm', 'pine', 'deadtree', 'bigshroom'].includes(kind), vars = small ? 3 : 4, n = Math.round(count * dens * (this.flat ? (small ? .6 : .75) : 1.15));
+      const small = ['flower', 'fern', 'shroomlet', 'shrub', 'bush'].includes(kind), tree = ['oak', 'jtree', 'palm', 'pine', 'deadtree', 'bigshroom'].includes(kind), vars = small ? 3 : 4, n = Math.round(count * dens * (this.flat ? (small ? .6 : .75) * this.k : 1.15 * this.k * this.k));
       for (let v = 0; v < vars; v++) {
         const parts = makeProp(kind, this.id, this.seed % 1000 + v * 91 + kind.length), list = [];
         for (let i = 0, tries = 0; i < Math.ceil(n / vars) && tries < 400; tries++) {
@@ -124,7 +128,7 @@ export class World {
   }
   makeGrass() {
     this.grass = []; const g = this.b.grass; if (!g.n || !this.q.grass) return;
-    const r = this.rand, f = this.field, geo = grassGeometry(), mat = foliageMaterial({ grass: true }), cells = new Map(), A = new THREE.Color(g.c0), B = new THREE.Color(g.c1), n = (this.flat ? 17000 : 100000) * g.n * this.q.grass, CS = this.flat ? 20 : 17;
+    const r = this.rand, f = this.field, geo = grassGeometry(), mat = foliageMaterial({ grass: true }), cells = new Map(), A = new THREE.Color(g.c0), B = new THREE.Color(g.c1), n = (this.flat ? 17000 * this.k : 100000 * this.k * this.k) * g.n * this.q.grass, CS = this.flat ? 20 : 17;
     mat.roughness = .8;
     for (let i = 0; i < n; i++) {
       const x = (r() * 2 - 1) * this.half, z = this.flat ? (r() * 2 - 1) * 4 : (r() * 2 - 1) * this.half; const y = this.top(x, z); if (y < 1.9) continue;

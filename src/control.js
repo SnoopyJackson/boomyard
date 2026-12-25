@@ -35,10 +35,10 @@ export class Control {
       let x = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0), z = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0);
       const st = this.stick; if (st) { const l = Math.hypot(st.x, st.y); if (G.flat) x = Math.abs(st.x) > .35 ? Math.sign(st.x) : 0; else if (l > .2) { x = st.x / l * Math.min(1, l * 1.25); z = -st.y / l * Math.min(1, l * 1.25); } }
       if (G.flat) u.move.set(x, 0, 0); else { const s = Math.sin(this.yaw), c = Math.cos(this.yaw); u.move.set(-s * z + c * x, 0, -c * z - s * x); if (u.move.length() > 1) u.move.normalize(); }
-      if (G.charging) u.move.set(0, 0, 0); u.jetUp = !!K.Space;
+      if (G.charging) u.move.set(0, 0, 0); u.jetUp = !!K.Space; u.reel = u.jetUp ? 1 : G.flat ? z : 0;
       if (G.state === 'play') {
         if (G.flat) { const r = this.ray(), t = -r.origin.z / r.direction.z, p = r.origin.clone().addScaledVector(r.direction, t).sub(u.center()); p.z = 0; if (p.length() > .3) G.aimDir.copy(p.normalize()); }
-        else { const el = clamp(this.pitch + .3, -1.1, 1.45), W = WEAPONS[G.weapon]; G.aimDir.copy(W.kind === 'gun' || W.kind === 'tongue' || W.kind === 'target' ? this.convergent(u) : G.dirFrom(this.yaw + Math.PI, el)); }
+        else { const el = clamp(this.pitch + .3, -1.1, 1.45), W = WEAPONS[G.weapon]; G.aimDir.copy(['gun', 'tongue', 'target', 'cone', 'hook'].includes(W.kind) ? this.convergent(u) : G.dirFrom(this.yaw + Math.PI, el)); }
         if (G.charging) { G.charge += dt * .72; if (G.charge >= 1) { G.charge = 1; this.release(); } }
       }
     } else if (u?.team.human) { u.move.set(0, 0, 0); u.jetUp = false; } // panel or pause open: let go of the controls
@@ -50,9 +50,9 @@ export class Control {
     const act = G.state === 'play' && u && !u.dead && !G.fired;
     if (G.flat) {
       fov = 30; const W = G.world; let t, z = this.zoom;
-      if (G.state === 'intro') { const q = clamp(G.stateT / 5); t = V3(Math.cos(q * Math.PI) * 48, 19, 0); z = 62; k = 3; } else if (act) { t = u.p.clone(); const ax = clamp((this.mouse.x / innerWidth - .5) * 2, -1, 1), ay = clamp((.5 - this.mouse.y / innerHeight) * 2, -1, 1); if (u.team.human && !this.touch) { t.x += ax * z * .16; t.y += ay * z * .09; } t.y += z * .07; } else { t = (F?.p || u?.p || V3()).clone(); t.y += 2; if (G.state === 'over') z = 24; if (F?.v && !F.team) { z = clamp(z + F.v.length() * .25, 0, 70); k = 8; } }
+      if (G.state === 'intro') { const q = clamp(G.stateT / 5); t = V3(Math.cos(q * Math.PI) * 48 * W.k, 19, 0); z = 62; k = 3; } else if (act) { t = u.p.clone(); const ax = clamp((this.mouse.x / innerWidth - .5) * 2, -1, 1), ay = clamp((.5 - this.mouse.y / innerHeight) * 2, -1, 1); if (u.team.human && !this.touch) { t.x += ax * z * .16; t.y += ay * z * .09; } t.y += z * .07; } else { t = (F?.p || u?.p || V3()).clone(); t.y += 2; if (G.state === 'over') z = 24; if (F?.v && !F.team) { z = clamp(z + F.v.length() * .25, 0, 70); k = 8; } }
       if (this.pan.length() && act) t.add(this.pan); t.y = Math.max(t.y, W.level + z * .17); P.set(t.x + Math.sin(this.t * .23) * .5, t.y + z * .1, z * 1.9); L.set(t.x, t.y, 0); dof = .75;
-    } else if (G.state === 'intro') { const a = this.t * .22 + 1, q = clamp(G.stateT / 5.2); P.set(Math.sin(a) * (98 - q * 34), 42 - q * 14, Math.cos(a) * (98 - q * 34)); L.set(0, 7, 0); k = 30; }
+    } else if (G.state === 'intro') { const a = this.t * .22 + 1, q = clamp(G.stateT / 5.2), D = (98 - q * 34) * G.world.k; P.set(Math.sin(a) * D, 42 - q * 14, Math.cos(a) * D); L.set(0, 7, 0); k = 30; }
     else if (G.state === 'over' && F) { const a = this.t * .4; L.copy(F.p).add(V3(0, 1.2, 0)); P.copy(L).add(V3(Math.sin(a) * 6, 1.6, Math.cos(a) * 6)); k = 3; dof = .5; }
     else if (act) {
       const hum = u.team.human, W = WEAPONS[G.weapon], tg = W.kind === 'target' && hum; if (!hum) { const y = Math.atan2(-G.aimDir.x, -G.aimDir.z) + .5; let d = y - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * 1.6); this.pitch = damp(this.pitch, -.2, 2, dt); }

@@ -4,6 +4,7 @@ import { bake, M, cyl, box, sph, tor, lathe, tube, solidMaterial } from './props
 import { V3 } from './shared.js';
 const H = Math.PI / 2, k = 0x24262a, st = 0x8b949e, wd = 0x8a5a30, br = 0xd8a13a, rd = 0xe0342e, wh = 0xf4f2ea;
 const Z = (g, c, x = 0, y = 0, z = 0) => [g, c, M(x, y, z, H)]; // cylinder along +Z
+const claw = z => [Z(cyl(.035, .035, .16, 10), st, 0, 0, z), ...[0, 1, 2].map(i => { const a = i * 2.094, c = Math.cos(a), s = Math.sin(a); return [tube([V3(0, 0, z + .08), V3(c * .1, s * .1, z + .17), V3(c * .2, s * .2, z + .1), V3(c * .23, s * .23, z - .02)], .028, .008, 8, 6), st]; })];
 const MODELS = {
   drain: () => [Z(cyl(.12, .12, 1.15, 18), 0x5f7f8f), Z(cyl(.17, .13, .22, 18), 0x4a6675, 0, 0, .6), Z(cyl(.155, .155, .07, 18), br, 0, 0, .25), Z(cyl(.155, .155, .07, 18), br, 0, 0, -.35), [box(.06, .24, .09), wd, M(0, -.2, .05, .25)], [box(.05, .17, .05), k, M(0, .17, .1)]],
   rocket: () => [Z(cyl(.1, .1, .42, 14), wh), Z(cyl(.005, .1, .24, 14), rd, 0, 0, .33), Z(cyl(.12, .07, .1, 12), k, 0, 0, -.25), ...[0, 1, 2, 3].map(i => [box(.015, .17, .16), rd, M(Math.cos(i * H) * .13, Math.sin(i * H) * .13, -.16, 0, 0, i * H + H)])],
@@ -34,6 +35,13 @@ const MODELS = {
   sardines: () => [[box(.5, .16, .72), st, M(0, 0, .2)], [box(.46, .02, .5), 0x3a7ad0, M(0, .09, .1)], ...[-1, 0, 1].map(i => [new THREE.CapsuleGeometry(.055, .3, 5, 10), 0x9fc4dc, M(i * .14, .1, .3, H)]), [tor(.09, .015, 6, 16), st, M(0, .14, -.12, .8)]],
   sardine: () => [[sph(.13, 16, 12), v => new THREE.Color(v.y > 0 ? 0x3f7a9a : 0xd8e8f0), M(0, 0, .05, 0, 0, 0, .75, .95, 2.4)], [new THREE.ConeGeometry(.15, .2, 4), 0x3f7a9a, M(0, 0, -.32, H, 0, 0, .3, 1, 1)], [sph(.03), k, M(.08, .04, .24)], [sph(.03), k, M(-.08, .04, .24)]],
   freeze: () => [[box(.34, .34, .34), 0x9fe8ff, M()], [box(.36, .07, .36), wh, M(0, .16, 0)], [cyl(.04, .04, .12, 10), st, M(0, .24, 0)], ...[0, 1, 2, 3].map(i => [new THREE.ConeGeometry(.04, .14, 6), 0xd8f8ff, M(Math.cos(i * H + .78) * .2, -.18, Math.sin(i * H + .78) * .2, Math.PI)])],
+  hook: () => [Z(cyl(.1, .1, .5, 16), 0x5a6470, 0, 0, .1), Z(cyl(.13, .13, .07, 16), br, 0, 0, .32), [cyl(.16, .16, .13, 20), 0xc89a58, M(0, -.02, -.12, 0, 0, H)], [box(.06, .24, .09), wd, M(0, -.2, .02, .25)], ...claw(.42)],
+  claw: () => claw(0),
+  horn: () => [[sph(.17, 18, 14), 0x23252b, M(0, 0, -.08)], Z(cyl(.05, .05, .2, 12), br, 0, 0, .12), Z(cyl(.24, .045, .42, 24), br, 0, 0, .42), [tor(.24, .025, 8, 28), 0xffe08a, M(0, 0, .63)], Z(cyl(.2, .2, .02, 20), 0x4a2a10, 0, 0, .6)],
+  egg: () => [[sph(.3, 26, 20), 0xffc21e, M(0, 0, 0, 0, 0, 0, .86, 1.16, .86)], ...[0, 1, 2, 3, 4, 5, 6].map(i => [box(.11, .02, .02), 0x8a5a00, M(Math.cos(i * .5 - .1) * .262, .06 + (i % 2 ? .035 : -.035), Math.sin(i * .5 - .1) * .262, 0, -(i * .5 - .1) + H, i % 2 ? .75 : -.75)])],
+  gosling: () => [[sph(.17, 18, 14), 0xffdf5a, M(0, 0, 0, 0, 0, 0, 1, .9, 1.15)], [sph(.12, 16, 12), 0xffe878, M(0, .2, .1)], [new THREE.ConeGeometry(.045, .12, 8), 0xff8a1a, M(0, .19, .25, H)], [sph(.024), k, M(.055, .235, .2)], [sph(.024), k, M(-.055, .235, .2)], [box(.09, .015, .02), k, M(.055, .275, .2, 0, 0, -.5)], [box(.09, .015, .02), k, M(-.055, .275, .2, 0, 0, .5)], [tor(.125, .025, 6, 18), rd, M(0, .1, .05, H)]],
+  cape: () => [[cyl(.022, .022, .95, 8), wd, M(0, .12, .1)], [box(.5, .5, .03), rd, M(.27, .28, .1, 0, .15, .04)], [box(.5, .07, .035), br, M(.27, .02, .1, 0, .15, .04)]],
+  mega: () => [Z(cyl(.31, .08, .56, 26), 0xffd21a, 0, 0, .42), [tor(.31, .03, 8, 30), k, M(0, 0, .7)], Z(cyl(.09, .1, .18, 16), wh, 0, 0, .06), Z(cyl(.26, .26, .02, 22), 0x3a3024, 0, 0, .64), [box(.06, .24, .09), k, M(0, -.17, .1, .2)]],
   crate: () => [[box(.95, .95, .95), 0xb07c44, M(0, .48, 0)], ...[-1, 1].flatMap(a => [-1, 1].flatMap(b => [[box(1.02, .12, .12), 0x7d532a, M(0, .48 + a * .44, b * .44)], [box(.12, .12, 1.02), 0x7d532a, M(a * .44, .48 + b * .44, 0)], [box(.12, 1.02, .12), 0x7d532a, M(a * .44, .48, b * .44)]]))],
   medkit: () => [[box(1, .72, .7), wh, M(0, .38, 0)], [box(.42, .13, .74), rd, M(0, .38, 0)], [box(.13, .42, .74), rd, M(0, .38, 0)], [tor(.16, .035, 8, 18, Math.PI), k, M(0, .74, 0)]],
   grave: () => [[box(.72, .8, .2), 0x8a8f98, M(0, .35, 0)], [cyl(.36, .36, .2, 26), 0x8a8f98, M(0, .75, 0, H)], [box(.09, .42, .03), 0x565a62, M(0, .62, .1)], [box(.3, .09, .03), 0x565a62, M(0, .7, .1)], [box(.95, .16, .45), 0x74684f, M(0, 0, 0)]],
@@ -54,6 +62,7 @@ export const WEAPONS = {
   jet: { name: 'Bean-Powered Jetpack', desc: 'Renewable energy. Hold jump to fly. Does not end your turn.', kind: 'jet', held: 'jet', ammo: 2, free: 1 },
   door: { name: 'Pocket Door', desc: 'Step through, appear elsewhere. Mind the draught.', kind: 'target', held: 'door', ammo: 1, script: 'teleport', clear: 1 },
   can: { name: 'Hill in a Can', desc: 'Instant landscaping. Pick a spot, get a hill. Free action.', kind: 'target', held: 'can', ammo: 2, script: 'hill', free: 1 },
+  hook: { name: 'Grappling Hook', desc: 'Swing like a hero, land like a potato. Hold jump to climb. Does not end your turn.', kind: 'hook', held: 'hook', ammo: 3, range: 32, free: 1 },
   skip: { name: 'Tactical Nap', desc: 'Do nothing, with confidence.', kind: 'skip', held: 'white', ammo: -1 },
   mudz: { name: 'Mudzooka', sp: 'pig', desc: 'Three wet slaps of premium farmyard mud.', kind: 'shot', held: 'mudz', ammo: 2, sfx: 'mud', burst: 3, proj: { model: 'mud', r: .2, speed: 38, wind: .4, impact: 1, trail: 'mud', boom: B(2.9, 21, 17, 'mud') } },
   truffle: { name: 'Truffle Nuke', sp: 'pig', desc: 'Aged forty years in a bunker. Smells like victory.', kind: 'shot', held: 'truffle', ammo: 1, sfx: 'throw', proj: { model: 'truffle', r: .42, speed: 26, bounce: .3, fuse: 4, trail: 'fuse', spin: 4, boom: B(8, 80, 27, 'nuke') } },
@@ -66,6 +75,10 @@ export const WEAPONS = {
   chomper: { name: 'Chomper Torpedo', sp: 'croc', desc: 'Eats through hills. Then through feelings.', kind: 'shot', held: 'chomper', ammo: 2, sfx: 'launch', proj: { model: 'chomper', r: .2, speed: 26, grav: .35, drill: 1, fuse: 3.2, touch: 1, trail: 'drill', boom: B(4, 50, 17, 'green') } },
   geyser: { name: 'Swamp Geyser', sp: 'croc', desc: 'Unplugs the planet under somebody. Up they go!', kind: 'target', held: 'geyser', ammo: 2, sfx: 'bubble', script: 'geyser' },
   sardines: { name: 'Sardine Barrage', sp: 'penguin', desc: 'Six guided fish. Pick a target; they know the way.', kind: 'target', held: 'sardines', ammo: 1, sfx: 'launch', script: 'sardines' },
+  honk: { name: 'Honk of Doom', sp: 'goose', desc: 'One honk. Everyone nearby leaves, some of them by air.', kind: 'wave', held: 'horn', ammo: 2, R: 9, dmg: 26, push: 21, sfx: 'honk' },
+  egg: { name: 'Golden Egg', sp: 'goose', desc: 'It hatches. They are not here to be friends.', kind: 'shot', held: 'egg', ammo: 1, sfx: 'throw', fuse: 1, proj: { model: 'egg', r: .28, speed: 28, bounce: .55, fuse: 3, trail: 'fuse', spin: 5, boom: B(3.4, 34, 15, 'corn'), cluster: { n: 5, spread: 5, spec: { model: 'gosling', r: .17, bounce: .2, fuse: 5, hop: 1, touch: 1, trail: 'none', boom: B(2.3, 17, 10, 'corn') } } } },
+  headbutt: { name: 'Headbutt Express', sp: 'goat', desc: 'Full speed, no brakes, straight through walls. Mind the cliff.', kind: 'dash', held: 'cape', ammo: 2, dmg: 42, push: 25, sfx: 'scream' },
+  scream: { name: 'Scream Cannon', sp: 'goat', desc: 'Point it at someone and let it all out. Goes through hills.', kind: 'cone', held: 'mega', ammo: 2, range: 16, dmg: 30, push: 22, sfx: 'scream' },
   freeze: { name: 'Freezer Burn', sp: 'penguin', desc: 'Turns enemies into garden ornaments for one turn.', kind: 'shot', held: 'freeze', ammo: 2, sfx: 'throw', proj: { model: 'freeze', r: .2, speed: 34, impact: 1, spin: 5, trail: 'ice', boom: { R: 5, dmg: 16, push: 5, style: 'ice', dig: 1.5, freeze: 1 } } },
 };
 export const arsenal = sp => Object.keys(WEAPONS).filter(w => !WEAPONS[w].sp || WEAPONS[w].sp === sp);

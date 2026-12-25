@@ -3,7 +3,7 @@ import { sculpt, SPECIES, BONES as B, PARENT, hatGeo, scarfGeo, eyeMaterial } fr
 import { solidMaterial } from './props.js';
 import { V3 } from './shared.js';
 import { damp, clamp, rand } from './noise.js';
-const gearMats = {}, gear = k => gearMats[k] ||= solidMaterial({ rough: k === 'penguin' || k === 'raccoon' ? .8 : .38, metal: k === 'pig' || k === 'kitten' ? .45 : 0, bump: .35, clear: k === 'pig' ? .4 : 0 });
+const gearMats = {}, gear = k => gearMats[k] ||= solidMaterial({ rough: ['penguin', 'raccoon', 'goose'].includes(k) ? .8 : .38, metal: k === 'pig' || k === 'kitten' ? .45 : 0, bump: .35, clear: k === 'pig' ? .4 : 0 });
 const mouthMat = new THREE.MeshStandardMaterial({ color: 0x4a0d12, roughness: .4 }), toothMat = new THREE.MeshStandardMaterial({ color: 0xfff8e4, roughness: .25 }), tongueMat = new THREE.MeshStandardMaterial({ color: 0xe0566a, roughness: .35 });
 const iceMat = new THREE.MeshPhysicalMaterial({ color: 0x9fe4ff, roughness: .08, transparent: true, opacity: .5, clearcoat: 1, emissive: 0x1a5a80, emissiveIntensity: .4 });
 
@@ -20,7 +20,7 @@ export class CritterModel {
     this.mesh = mk(K.geo, K.mat); this.mesh.castShadow = this.mesh.receiveShadow = true; if (K.fur) { const f = mk(K.fur, K.furMat); f.receiveShadow = true; f.layers.set(1); }
     const at = (b, o) => { const G = new THREE.Group(); G.position.copy(J[b]).negate(); G.add(o); this.bones[b].add(G); return o; };
     for (const [g, b] of [[hatGeo(species, team), B.head], [scarfGeo(team), B.chest]]) { const m = new THREE.Mesh(g, gear(species)); m.castShadow = m.receiveShadow = true; at(b, m); }
-    const e = S.eye, em = eyeMaterial(S), lidM = new THREE.MeshStandardMaterial({ color: S.name === 'Penguins' ? 0xe8e6e0 : S.name === 'Raccoons' ? 0x2a2526 : S.prims.find(p => p.b === B.head).c, roughness: .6 }); this.eyes = []; this.lids = [];
+    const e = S.eye, em = eyeMaterial(S), lidM = new THREE.MeshStandardMaterial({ color: S.name === 'Penguins' ? 0xe8e6e0 : S.name === 'Geese' ? 0xe2dccc : S.name === 'Raccoons' ? 0x2a2526 : S.prims.find(p => p.b === B.head).c, roughness: .6 }); this.eyes = []; this.lids = [];
     for (const k of [1, -1]) { const g = new THREE.Mesh(new THREE.SphereGeometry(e.r, 28, 20), em); g.position.set(k * e.x, e.y, e.z); at(B.head, g); this.eyes.push(g); const l = new THREE.Mesh(new THREE.SphereGeometry(e.r * 1.09, 22, 10, 0, 6.2832, 0, Math.PI / 2), lidM); l.position.copy(g.position); at(B.head, l); l.castShadow = true; this.lids.push(l); }
     if (S.mouth) { const [x, y, z, w] = S.mouth; this.mouth = new THREE.Mesh(new THREE.SphereGeometry(w, 20, 14), mouthMat); this.mouth.position.set(x, y, z); if (species !== 'croc') { at(B.head, this.mouth); const t = new THREE.Mesh(new THREE.SphereGeometry(w * .6, 12, 8), tongueMat); t.position.set(0, -w * .45, w * .35); t.scale.set(1, .5, .7); this.mouth.add(t); } }
     if (species === 'croc') for (const k of [-1, 1]) for (let i = 0; i < 6; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(.022, .085, 6), toothMat); t.position.set(k * (.165 - i * .009), 1.29, .36 + i * .1); t.rotation.x = Math.PI; at(B.head, t); }

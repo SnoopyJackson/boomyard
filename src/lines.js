@@ -5,6 +5,8 @@ export const NAMES = {
   kitten: ['Mr. Biscuits', 'Clawdia', 'Purrnille', 'Fluff Sgt.', 'Cat Astrophe', 'Meowgatroid', 'Whiskers', 'Lady Hairball', 'Tuna'],
   croc: ['Snappy', 'Chompsky', 'Allie Gator', 'Handbag', 'Joss Snaps', 'Big Teeth Keith', 'Swampson', 'Gnash', 'Dentist'],
   penguin: ['Waddles', 'Admiral Flap', 'Tuxedo Ted', 'Iceberg Lettuce', 'Brrrnard', 'Capt. Slippy', 'Frosty Nigel', 'Eggward', 'Chilly Con Carl'],
+  goose: ['Honkules', 'The Goosefather', 'Mother Goose', 'Bill', 'Gander Gary', 'Duck, Technically', 'Silent Honk', 'Beaky Blinder', 'Loose Goose'],
+  goat: ['Screamothy', 'Billy the Kid', 'Vincent van Goat', 'Hoof Hearted', 'Scape Goat', 'Baaarbara', 'Al Capricorn', 'Ram Raid Ray', 'Tin Can Alan'],
 };
 // Every species has a comic persona. Each line has a recording in /voices, found by its exact text:
 // change a line and the game falls back to the browser's own voice for it.
@@ -112,6 +114,40 @@ export const LINES = {
     idle: ["I'm on my break. It's a legal requirement.", "I'll be delegating this turn to nobody."],
     heckle: ["Just checking in on this. Any update?", "We only have the island booked until five.", "I've sat through budget meetings with more action.", "Friendly reminder that you are holding a bomb."],
     win: ["Great work, everyone. There will be no raise.", "We won! I've scheduled the joy for four thirty.", "Synergy! I still don't know what it means!"],
+  },
+  // Pure evil, no motive, and a very quiet voice. Menace first, breadcrumbs second
+  goose: {
+    start: ["I know where you live. I pooped there.", "I don't have a reason. I never needed a reason.", "They told me the park closes at six. The park closes when I say.", "I once chased a man for two miles. He was on a bus.", "Peace was never discussed. I ate the man who brought it up.", "I have no enemies. I have a waiting list.", "Yesterday I stole a child's sandwich. I don't even like sandwiches."],
+    fire: ["Honk, and I cannot stress this enough, honk.", "This is for the bread. You know which bread.", "Look behind you. Made you look.", "Nothing personal. I hate everyone.", "Goodnight, sweet idiot.", "Say hello to the bottom of the pond."],
+    hit: ["Good. Now do his bicycle.", "I felt something just then. It was joy. Disgusting.", "Shh. Don't get up. I'll only do it again.", "That's one. I haven't decided how many there are.", "He seemed nice. That was his mistake."],
+    miss: ["I missed on purpose. Now you'll never relax again.", "I wasn't aiming at you. I was aiming at your future.", "Interesting. The sky has chosen a side.", "Tell anyone about that, and I'll be under your car.", "That hill looked at me. Now it doesn't."],
+    hurt: ["Ow. I'm going to remember your ankles.", "You've made a mistake. It has feathers.", "You hit a goose. In front of witnesses.", "I'm not angry. I'm taking notes.", "Oh, you're going to hate next Thursday."],
+    friendly: ["Bold. I'll be standing by your bed tonight.", "Betrayal. I was going to do that to you on Friday.", "You're dead to me. Soon you'll be dead to everyone."],
+    self: ["I wanted to know how it feels. It feels excellent.", "Even I am not safe from me.", "Nobody honk."],
+    low: ["I'm down to my last feather. I'm going to stab someone with it.", "I'm not dying until I've bitten a mayor.", "Come closer. I'm weak. Closer. A bit closer."],
+    death: ["This isn't over. I laid eggs in your car.", "I'll haunt every pond... you ever feed.", "Finally. I can bite... an angel.", "Bury me shallow. I'm coming back.", "Tell the swans... they were always ugly."],
+    drown: ["I float. I float! Why am I not floating?", "The pond has betrayed me. I'll bite the pond.", "Fine. I shall simply terrorise the fish."],
+    crate: ["Mine. It was always mine. Everything is mine.", "A gift? What do you want? Who sent you?", "If there's bread in here, somebody lives. For now."],
+    idle: ["I'm just going to stand here. And stare. At you.", "The waiting is my favourite part."],
+    heckle: ["Take your time. I've already hidden your shoes.", "I can hear your heartbeat. It's off key.", "Every second you wait, I get one step closer.", "You blink a lot. For someone I'm watching."],
+    win: ["I won. I feel nothing. Let's do it again.", "The island is mine. Next, the car park.", "Everyone may go home now. I'll be there when you arrive."],
+  },
+  // Every single thing is an emergency, and the evidence was delicious
+  goat: {
+    start: ["AAAAH! Good morning!", "I ate the battle plan! It was mostly glue!", "WHY IS EVERYONE SHOUTING? Oh! It's me!", "I had a map! I had a map, and then I had lunch!", "I'm calm! This is my calm voice! THIS IS IT!", "I climbed a mountain today! No reason! Came straight back down!", "Someone left a tank here, so I licked it!"],
+    fire: ["AAAAAAH! That's the countdown!", "I've eaten the safety instructions!", "Heads up! Also heads down! All the heads!", "I don't know what this is, but it tasted SPICY!", "Look out! I mean, don't! Stay there!", "Three! Two! I forgot the other one!"],
+    hit: ["YES! In the face! In the whole face!", "I screamed, and it WORKED!", "Did he drop anything? Is it edible?", "That's what you get for having a head!", "Boom! I'm so good! Mum, look! She's not looking!"],
+    miss: ["It went over there! Why did it go over there?", "NOBODY SAW THAT! I'll eat the evidence!", "I missed! I blame my eyes! They point in different directions!", "The wind did that! I'm going to fight the wind!", "Well, that rock had it coming!"],
+    hurt: ["AAAAH! Oh. AAAAAH! No, it still hurts!", "My leg! I use that one for standing!", "That's not a place for a rocket!", "OW! Right in the lunch!", "Why would you do that? I was busy screaming!"],
+    friendly: ["Kevin! We have the SAME UNIFORM! You watched me eat mine!", "I'm on YOUR SIDE! I'm on this side! The SIDE side!", "That's it! I'm eating your sleeping bag!"],
+    self: ["Who did that? WHO DID THAT? Oh no.", "I have headbutted my own destiny!", "I'd like to report a crime! By me! On me!"],
+    low: ["I'm fine! I'm just leaking optimism!", "I've got one hoof in the grave! I ate the other hoof!", "Is it dark, or did I eat my glasses?"],
+    death: ["Tell my family... AAAAAAH.", "I regret... eating the medical kit.", "It's so quiet. Oh no. It's so QUIET.", "I can see my whole life. It's mostly... fences.", "Don't bury me... with the good cutlery. I'll eat it."],
+    drown: ["AAAAH! It's wet! It's wet EVERYWHERE!", "I tried to drink it! There's too much!", "I'm a MOUNTAIN goat! It's in the NAME!"],
+    crate: ["A box! I love box! Is there anything in the box? More box?", "Oh! Dessert!", "I ate the label! Now it could be ANYTHING!"],
+    idle: ["I'm going to stand on this rock now. It's a good rock.", "Shh. I'm listening to my stomach. It says tin."],
+    heckle: ["HURRY UP! I've run out of grass!", "SHOOT SOMETHING! I'm getting nervous! I eat when I'm nervous!", "Is it my turn? Is it my turn? IS IT MY TURN?", "I've chewed through my chair waiting for this!"],
+    win: ["WE WON! AAAAAH! Happy one! That was a happy one!", "I'm eating the trophy! Nobody can stop me!", "Best war ever! Four stars! Not enough snacks!"],
   },
 };
 // Recording file name for a line
