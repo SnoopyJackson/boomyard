@@ -59,7 +59,7 @@ class Unit {
   drown() { const G = this.G; if (this.dead) return; G.fx.splash(V3(this.p.x, G.world.level, this.p.z), 1.4); G.audio.splash(this.p); this.hp = 0; this.s.swim = 1; G.say(this, 'drown', 1); G.stats(this.lastHit, this, 0); this.kill(); if (this === G.active && G.state !== 'settle') G.endAction(0); }
   // On the graveyard map everyone gets one encore
   rise() {
-    const G = this.G; G.haunts = G.haunts.filter(x => x !== this); this.ghost = 1; this.dead = false; this.hp = this.max = G.party.onehit ? 1 : 40; this.shown = this.hp; this.frozen = this.inked = 0; this.p.copy(G.world.spot(G.units.filter(x => !x.dead).map(x => x.p), 7)); this.v.set(0, 0, 0); this.ground = true; this.tum = 0; this.m.freeze(false); this.m.haunt(); this.m.scared = 0; this.m.root.position.copy(this.p); G.world.scene.add(this.m.root);
+    const G = this.G; G.haunts = G.haunts.filter(x => x !== this); this.ghost = 1; this.dead = false; this.hp = this.max = G.party.onehit ? 1 : 40; this.shown = this.hp; this.frozen = this.inked = 0; this.p.copy(G.world.spot(G.units.filter(x => !x.dead).map(x => x.p), 7, 10)); this.v.set(0, 0, 0); this.ground = true; this.tum = 0; this.m.freeze(false); this.m.haunt(); this.m.scared = 0; this.m.root.position.copy(this.p); G.world.scene.add(this.m.root);
     G.fx.puff(this.center(), 0x9fffd0, 18, 1.2, 3); G.fx.light(this.center(), 0x60ffb0, 90); G.audio.sfx('boo', this.p); G.ui.msg(`${this.name} is back. Slightly see-through.`, 2300); G.ui.refresh(); G.focus = this;
   }
   kill() { if (this.G.world.b.ghosts && !this.ghost && !this.npc) this.G.haunts.push(this); this.dead = true; this.G.world.scene.remove(this.m.root); this.G.kills(this); }
@@ -73,7 +73,7 @@ export class Game {
     const used = [];
     this.teams = this.cfg.teams.map((t, i) => ({ ...t, i, units: [], next: 0, frags: 0, dmg: 0, ammo: Object.fromEntries(arsenal(t.species).map(w => [w, WEAPONS[w].ammo])) }));
     for (const t of this.teams) if (t.arms) t.ammo = { ...t.arms };
-    for (let k = 0; k < 6; k++) for (const t of this.teams) { if (k >= (t.n || this.cfg.size)) continue; t.names ||= [...NAMES[t.species]].sort(() => Math.random() - .5); const p = this.world.spot(used, (this.flat ? 9 : 17) * this.world.k); used.push(p); const u = new Unit(this, t, t.names[k], p, t.each?.[k]); t.units.push(u); this.units.push(u); this.world.scene.add(u.m.root); }
+    for (let k = 0; k < 6; k++) for (const t of this.teams) { if (k >= (t.n || this.cfg.size)) continue; t.names ||= [...NAMES[t.species]].sort(() => Math.random() - .5); const p = this.world.spot(used, (this.flat ? 9 : 13) * this.world.k, 15); used.push(p); const u = new Unit(this, t, t.names[k], p, t.each?.[k]); t.units.push(u); this.units.push(u); this.world.scene.add(u.m.root); }
     for (let i = 0; i < 4; i++) { const p = this.world.spot(used, 7); used.push(p); this.spawn(i % 2 ? 'barrel' : 'mine', p.clone().add(V3(0, .3, 0)), V3(), i % 2 ? { ...WEAPONS.barrel.proj, fuse: null, prop: 1, r: .1 } : WEAPONS.mine.proj, null, { armed: 1, idle: 1 }); }
     this.world.onSink = s => { this.ui.msg('Abandon ship!'); this.audio.sfx('creak', s.p); this.audio.sfx('horn', s.p); };
     this.ui.setGame(this);
@@ -113,7 +113,7 @@ export class Game {
     if (this.active?.rope && this.state === 'play') return this.letGo(this.active); if (!this.canFire) return; const u = this.active, w = this.weapon, W = WEAPONS[w], d = this.aimDir.clone().normalize(); this.charge = 0; this.charging = false;
     if (W.kind === 'target' && !target) return this.audio.deny(); if (W.kind === 'hook') return this.hook(u, d, W);
     if (W.script === 'teleport') { const g = this.field.ground(target.x, target.y + 1.5, target.z, 40); if (g < this.world.level + .6 || this.field.at(target.x, g + 1.4, target.z) > 0) return this.audio.deny(); }
-    if (!W.free && W.kind !== 'skip' && !this.rec) { this.rec = new Recorder(this); if (W.kind === 'melee') this.rec.log('G', 'swing', [u]); } u.m.dance = 0;
+    if (!W.free && W.kind !== 'skip' && !this.rec) { this.rec = new Recorder(this); if (W.kind === 'melee') this.rec.log('G', 'bat', [u]); } u.m.dance = 0;
     if (W.kind !== 'jet' && !(W.kind === 'gun' && this.shots > 0)) this.spend(w); if (!W.free) u.team.last = w; if (W.sfx) this.audio.sfx(W.sfx, u.p); u.m.recoil = 1;
     if (W.kind !== 'jet' && W.kind !== 'skip' && !W.free && this.shots === 0) this.say(u, 'fire');
     if (W.kind === 'shot') {
@@ -134,7 +134,7 @@ export class Game {
     else if (W.kind === 'skip') { u.s.naps++; this.say(u, 'idle', 1); this.endAction(0); }
     else if (W.kind === 'target') this.strike(W.script, target, u, W);
   }
-  swing(u) { u.m.swing = 1; }
+  bat(u) { u.m.swing = 1; }
   slaps(u, W) {
     const o = u.center(); u.m.dance = .95; this.world.clear(u.p.clone(), 3); this.endAction(3.4);
     for (let i = 0; i < 8; i++) this.after(i * .1, () => { this.audio.sfx('slap', u.p); this.fx.shake += .15; for (let k = 0; k < 5; k++) { const v = this.fx.dir(13); this.fx.add(0, o.clone(), v, .35, .2, .7, 0xe0b0ff, .4, { drag: 2 }); } for (const x of this.units) { if (x === u || x.dead || x.center().distanceTo(o) > W.R) continue; x.hurt(W.dmg, u); this.fx.stars(x.center(), 3); x.m.bump(4); this.focus = x; if (i === 7) { const q = x.center().sub(o); if (this.flat) q.z = 0; q.y = 0; x.launch(q.normalize().multiplyScalar(W.push * .75).add(V3(0, W.push * .55, 0))); this.hitStop = .1; } } if (i === 7) for (const b of this.objs) if (b.p.distanceTo(o) < W.R) { b.v.copy(b.p.clone().sub(o).setY(0).normalize().multiplyScalar(12)).add(V3(0, 7, 0)); b.rest = 0; } });
@@ -295,7 +295,7 @@ export class Game {
   }
   busy() { return this.projs.length || this.tick || this.anims.length || this.raw.world.sinking || this.sched.some(s => s.busy) || this.objs.some(o => o.fuseNow !== undefined || (!o.rest && o.age > .02 && o.age < 14)); }
   step(dt) {
-    this.cos = this.cos.filter(f => !f(dt)); if (this.state === 'replay') { this.rp.step(dt); return; }
+    this.cos = this.cos.filter(f => !f(dt)); if (this.state === 'replay') { try { this.rp.step(dt); } catch (e) { console.error(e); this.rp.abort(); } return; }
     this.time += dt; this.stateT += dt; const u = this.active; this.anims = this.anims.filter(f => !f(dt)); this.rec?.frame(); this.mission?.tick?.(dt);
     for (let i = this.sched.length; i--;) if (this.sched[i].t <= this.time) { const s = this.sched.splice(i, 1)[0]; s.fn(); } this.tick?.(dt);
     for (const x of this.units) if (x !== u || (this.state !== 'play' && !(this.state === 'action' && this.retreat > 0))) x.move.set(0, 0, 0);
@@ -337,6 +337,6 @@ export class Game {
     if (this.state === 'over') return; this.judge(); if (this.mission && this.mission.won === undefined) return this.mission.finish(!!t && t === this.mission.mine); this.ui.ink(false); this.state = 'over'; this.winner = t; this.focus = t ? this.alive(t)[0] : null; if (this.focus) { this.alive(t).forEach(u => u.m.cheer = 1); this.after(.6, () => this.say(this.focus, 'win', 1), 0); } this.audio.fanfare(!!t); this.after(3.4, () => this.playBest(() => this.mission ? this.ui.missionOver(this.mission) : this.ui.over(t)), 0); }
   playBest(then) {
     if (!this.best) return then(); this.state = 'replay'; this.ui.replay(true); const T = TALK[this.best.kind]; this.voice.talk(pick(T));
-    this.rp = new Replay(this, this.best, () => { this.state = 'over'; this.stateT = 0; this.voice.quiet(); this.ui.replay(false); forget(this.best); this.best = null; then(); });
+    try { this.rp = new Replay(this, this.best, () => { this.state = 'over'; this.stateT = 0; this.voice.quiet(); this.ui.replay(false); forget(this.best); this.best = null; then(); }); } catch (e) { console.error(e); this.state = 'over'; this.best = null; this.voice.quiet(); this.ui.replay(false); then(); }
   }
 }

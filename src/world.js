@@ -178,14 +178,19 @@ export class World {
   }
   explode(c, R, scorch = 1) { if (!this.noSink) { const s = this.aboard(c.x, c.z, c.y); if (s && !s.sunk) { s.hp -= R; if (s.hp <= 0) { s.sunk = 1; this.sinking = 1; this.onSink?.(s); } } } this.field.carve(c, R, scorch); this.clear(c, R); this.field.flush(); this.hDirty = true; U.uBlast.value.set(c.x, c.y, c.z, Math.min(2, R * .3)); }
   grow(c, R) { this.field.add(c, R); this.clear(c, R, .5); this.field.flush(); this.hDirty = true; }
-  spot(used, min) { // a decent place to stand
-    const f = this.field;
+  // Metres of dry land around p, up to max. In 2D only left and right count
+  shore(p, max) {
+    const f = this.field, n = this.flat ? 2 : 12; for (let r = 2; r <= max; r += 2) for (let i = 0; i < n; i++) { const a = i / n * 6.2832, x = p.x + Math.cos(a) * r, z = this.flat ? p.z : p.z + Math.sin(a) * r; if (f.ground(x, p.y + 7, z, 90) < this.level + .5) return r - 2; } return max;
+  }
+  spot(used, min, dry = 0) { // a decent place to stand, dry metres from the water if the map has room
+    const f = this.field, boat = Math.random() < .3; let wet = null, wd = -1;
     for (let t = 0; t < 900; t++) {
       const x = (Math.random() * 2 - 1) * this.half * .88, z = this.flat ? 0 : (Math.random() * 2 - 1) * this.half * .88; const y0 = this.flat && Math.random() < .3 ? 6 + Math.random() * 30 : f.oy + (f.ny - 2) * f.s; if (f.at(x, y0, z) > -1) continue;
       const y = f.ground(x, y0, z, 90); if (y < this.level + 2.2 || f.normal(x, y, z).y < .8 || f.at(x, y + 1.4, z) > -.8) continue;
-      const p = V3(x, y, z), m = min * (1 - t / 1000); if (used.every(u => u.distanceTo(p) > m)) return p;
+      const p = V3(x, y, z), m = min * (1 - t / 1000); if (!used.every(u => u.distanceTo(p) > m)) continue; if (!dry) return p;
+      if (this.aboard(x, z, y)) { if (boat) return p; continue; } const d = this.shore(p, dry); if (d >= dry * Math.min(1, 1.25 - t / 1000)) return p; if (d > wd) { wd = d; wet = p; }
     }
-    return V3(0, this.top(0, 0), 0);
+    return wet || V3(0, this.top(0, 0), 0);
   }
   update(dt, cam) {
     this.sky.position.copy(cam.position); U.uBlast.value.w *= Math.exp(-dt * 2.6);

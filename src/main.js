@@ -59,7 +59,7 @@ class App {
     else if (W.kind === 'target') { const p = this.ctl.targetPoint(); if (p) { this.mark.visible = true; this.mark.position.copy(p).add(V3(0, .25, 0)); this.mark.scale.setScalar(1 + Math.sin(U.uTime.value * 6) * .12); } }
   }
   frame() {
-    const now = performance.now(), ms = now - this.last, dt = Math.min(.05, ms / 1000); this.last = now; if (this.lost) return; this.tick(dt); if (!this.busy) this.pipe.pace(ms);
+    const now = performance.now(), ms = now - this.last, dt = Math.min(.05, ms / 1000); this.last = now; if (this.lost) return; try { this.tick(dt); } catch (e) { if ((this.oops = (this.oops || 0) + 1) < 20) console.error(e); } /* an error here would stop the loop for good */ if (!this.busy) this.pipe.pace(ms);
   }
   tick(dt) {
     if (!this.world || this.busy) return; const G = this.game, cam = this.ctl.cam, p = this.ui.paused; if (!p) U.uTime.value += dt;

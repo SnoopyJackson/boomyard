@@ -49,8 +49,10 @@ export class Replay {
     const rate = this.t < 0 ? 1 : Math.abs(this.t - this.hot - .2) < .45 ? .2 : .62, W = this.G.raw; this.t += dt * rate; const c = this.r.calls; for (; this.c < c.length && c[this.c][0] <= this.t; this.c++) { const [, o, k, a] = c[this.c]; if (o === 'G') this.G[k](...a); else W[o][k](...a); }
     this.pose(this.t, dt * rate); const late = this.t > this.len; if (late) this.hold = (this.hold || 0) + dt; if (this.skip || (late && (!this.G.voice.talking || this.hold > 5))) this.end();
   }
+  abort() { if (this.over) return; try { this.end(); } catch (e) { console.error(e); if (!this.told) this.done(); } }
   end() {
+    if (this.over) return; this.over = 1;
     const G = this.G, W = G.raw.world, K = this.keep; restore(G.field, this.now); spare.push(this.now); W.level = K.level; W.targetLevel = K.target; W.noSink = 0; W.hDirty = true; for (const m of this.ms) W.scene.remove(m); G.graves.forEach(g => { g.m.visible = true; }); for (const b of [...G.projs, ...G.objs]) b.m.visible = true;
-    G.units.forEach((x, i) => { const k = K.u[i]; x.p.copy(k.p); x.vy = k.vy; x.m.root.position.copy(k.p); x.m.root.visible = true; x.m.tilt.rotation.x = 0; x.m.air = x.m.walkAmt = 0; x.m.cheer = k.cheer; x.m.hold(null); if (!k.on) W.scene.remove(x.m.root); }); G.focus = K.focus; G.cam.cut = 1; G.cos = []; this.done();
+    G.units.forEach((x, i) => { const k = K.u[i]; x.p.copy(k.p); x.vy = k.vy; x.m.root.position.copy(k.p); x.m.root.visible = true; x.m.tilt.rotation.x = 0; x.m.air = x.m.walkAmt = 0; x.m.cheer = k.cheer; x.m.hold(null); if (!k.on) W.scene.remove(x.m.root); }); G.focus = K.focus; G.cam.cut = 1; G.cos = []; this.told = 1; this.done();
   }
 }
