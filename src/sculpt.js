@@ -60,8 +60,23 @@ export const SPECIES = {
     ...mir([K(B.earL, [.32, 1.5, 0], [.64, 1.37, .03], .095, .05, 0xa87848, { j: .05 }), K(B.head, [.14, 1.72, .02], [.2, 1.97, -.1], .08, .058, 0x6f604c, { j: .02, f: 0, g: .4 }), K(B.head, [.2, 1.97, -.1], [.28, 2.03, -.36], .058, .018, 0x574a3a, { j: .02, f: 0, g: .4 })]), K(B.tail, [0, .56, -.3], [0, .78, -.46], .085, .035, 0xe6dccb, { j: .05 })],
     paint: [[[.045, 1.4, .66], [.018, .02, .03], 0x3a1814], [[-.045, 1.4, .66], [.018, .02, .03], 0x3a1814]],
     pattern: p => { const n = Math.sin(p.x * 5 + 1.2) * Math.sin(p.y * 6.3 + p.z * 3) + Math.sin(p.z * 6 + p.y * 2) * .5; return (p.y > 1.42 && p.x > .06 && p.z > .02 && p.z < .36) || (p.y < 1.15 && p.z < .25 && n > .55) ? 0x9a6a3c : null; } },
+  hamster: { name: 'Hamsters', squad: 'The Caffeinated Few', color: 0xffc46b, eye: { x: .175, y: 1.51, z: .33, r: .1, iris: 0x140c08 }, mouth: [0, 1.15, .44, .075], rough: .75, sss: 0x995533, fur: 1, height: 2.05,
+    joints: { earL: [.27, 1.74, 0], earR: [-.27, 1.74, 0] },
+    prims: [...body(0xdf9c48, { hand: 0xf4b8a8, foot: 0xf4b8a8, belly: 1.25, ar: .86, fr: .9 }), E(B.head, [0, 1.42, .02], [.46, .39, .39], 0xe2a354, { j: .1 }), ...mir([E(B.head, [.25, 1.26, .18], [.215, .19, .18], 0xfff3e0, { j: .1 }), E(B.earL, [.3, 1.81, -.01], [.125, .135, .045], 0xc98a48, { rot: [0, .3, -.35], j: .04 })]), K(B.head, [0, 1.31, .32], [0, 1.3, .42], .13, .09, 0xfff3e0, { j: .07 }), E(B.head, [0, 1.36, .53], [.046, .034, .035], 0xe8808a, { j: .01, f: 0, g: 1 }), E(B.head, [0, 1.215, .5], [.052, .055, .022], 0xfffdf4, { j: .008, f: 0, g: 1 }), K(B.tail, [0, .5, -.36], [0, .55, -.48], .05, .03, 0xf4b8a8, { j: .03, f: 0 })],
+    paint: [[[0, .64, .4], [.28, .36, .27], 0xfff3e0], [[.31, 1.82, .05], [.075, .085, .05], 0xf0a49a], [[-.31, 1.82, .05], [.075, .085, .05], 0xf0a49a]],
+    pattern: p => p.z < -.08 && Math.abs(p.x) < .1 + .03 * Math.sin(p.y * 17) && p.y > .4 ? 0x8a5626 : null },
+  octopus: { name: 'Octopuses', squad: 'The Arms Dealers', color: 0xc05bff, eye: { x: .2, y: 1.42, z: .275, r: .12, iris: 0xf2c230, slit: 2 }, mouth: [0, 1.14, .345, .085], rough: .24, clear: 1, sss: 0xff5a8a, fur: 0, bump: 1, height: 2.1,
+    prims: [E(B.hips, [0, .55, 0], [.31, .28, .29], 0x8d3fb0, { j: .14 }), E(B.chest, [0, .85, 0], [.28, .27, .25], 0x9444b8, { j: .14 }), K(B.chest, [0, .95, 0], [0, 1.12, 0], .22, .25, 0x9444b8, { j: .1 }), E(B.head, [0, 1.33, .02], [.39, .29, .34], 0x9c49c2, { j: .12 }), E(B.head, [0, 1.68, -.1], [.41, .42, .43], 0x9c49c2, { j: .14 }), ...mir([E(B.head, [.21, 1.4, .2], [.16, .16, .13], 0xa854cc, { j: .07 }),
+      K(B.armL, [.2, .92, .02], [.5, .72, .05], .13, .105, 0x8d3fb0, { j: .08 }), K(B.foreL, [.5, .72, .05], [.67, .5, .14], .105, .07, 0x9444b8, { j: .05 }), K(B.foreL, [.67, .5, .14], [.6, .47, .28], .07, .04, 0xc77ad8, { j: .03 }),
+      K(B.legL, [.15, .45, .03], [.2, .13, .06], .15, .1, 0x8d3fb0, { j: .08 }), K(B.legL, [.2, .1, .06], [.31, .075, .33], .1, .045, 0xc77ad8, { j: .05 }),
+      K(B.hips, [.2, .5, -.08], [.52, .13, -.14], .13, .085, 0x8d3fb0, { j: .08 }), K(B.hips, [.52, .11, -.14], [.74, .1, .06], .085, .035, 0xc77ad8, { j: .05 }),
+      K(B.tail, [.1, .46, -.2], [.2, .12, -.5], .13, .085, 0x8d3fb0, { j: .08 }), K(B.tail, [.2, .1, -.5], [.4, .1, -.74], .085, .035, 0xc77ad8, { j: .05 })])],
+    paint: [[[0, .72, .3], [.19, .36, .2], 0xe0a0dc], [[.2, 1.88, .05], [.075, .07, .3], 0x6d2a90], [[-.16, 1.98, 0], [.09, .08, .25], 0x6d2a90], [[-.3, 1.72, .1], [.06, .08, .3], 0x6d2a90], [[.05, 1.7, -.5], [.12, .12, .2], 0x6d2a90]] },
+  sloth: { name: 'Sloth', squad: 'Speedy Steve', hidden: 1, color: 0xb8a888, eye: { x: .15, y: 1.45, z: .345, r: .072, iris: 0x1a1208 }, mouth: [0, 1.2, .385, .1], rough: .8, sss: 0x665533, fur: 1, height: 2.05,
+    prims: [...body(0x94856a, { hand: 0x6a5c46, foot: 0x6a5c46, belly: 1.1, ar: 1.12 }), E(B.head, [0, 1.42, .02], [.4, .37, .36], 0xa09074, { j: .1 }), E(B.head, [0, 1.38, .19], [.31, .27, .2], 0xe8dcc0, { j: .08 }), E(B.head, [0, 1.36, .41], [.078, .052, .05], 0x2a2220, { j: .015, f: 0, g: 1 }), ...mir([-.05, 0, .05].map(o => K(B.foreL, [.65 + o, .43, .16], [.68 + o, .27, .25], .028, .01, 0xf0e4c4, { j: .01, f: 0, g: .6 })))],
+    paint: [[[.17, 1.44, .36], [.13, .085, .14], 0x5a4630], [[-.17, 1.44, .36], [.13, .085, .14], 0x5a4630], [[0, .68, .36], [.22, .32, .22], 0xc8b898]] },
 };
-export const SPECIES_IDS = Object.keys(SPECIES);
+export const SPECIES_IDS = Object.keys(SPECIES).filter(k => !SPECIES[k].hidden);
 
 const cache = {};
 // How many shells of fur to draw
@@ -127,6 +142,7 @@ function skinMat(S, shell) {
   };
   m.customProgramCacheKey = () => ['skin', S.bump, S.fur, shell].join(); return m;
 }
+const ghosts = {}; export const ghostMat = S => { if (ghosts[S.name]) return ghosts[S.name]; const m = skinMat({ ...S, fur: 0 }, false); m.transparent = true; m.opacity = .5; m.color.set(0x9fd8ff); m.emissive.set(0x2a6a9a); m.emissiveIntensity = .55; return ghosts[S.name] = m; };
 let eyeMats = {};
 export function eyeMaterial(S) {
   const id = S.name; if (eyeMats[id]) return eyeMats[id];
@@ -140,7 +156,8 @@ export function eyeMaterial(S) {
   return eyeMats[id] = new THREE.MeshPhysicalMaterial({ map: t, roughness: .12, clearcoat: 1, clearcoatRoughness: .03 });
 }
 // Headgear, in team colour. Returns vertex-coloured geometry in head space (bind pose).
-export function hatGeo(id, team) {
+export function hatGeo(id, team, swap) {
+  if (HATS[swap]) { const [y, z, r] = FIT[id] || FIT.raccoon, m = M(0, y, z, 0, 0, 0, r); return bake(HATS[swap].make(new THREE.Color(team))).applyMatrix4(m); }
   const t = new THREE.Color(team), dk = t.clone().multiplyScalar(.5), S = [], steel = new THREE.Color(0x8d949c), lea = new THREE.Color(0x6b4426), gold = new THREE.Color(0xe8b53a), dome = (r, y, sy, c, z = 0) => [new THREE.SphereGeometry(r, 32, 16, 0, 6.2832, 0, 1.62), c, M(0, y, z, 0, 0, 0, 1, sy, 1)];
   if (id === 'pig') S.push(dome(.45, 1.55, .8, t), [tor(.452, .035, 8, 40), dk, M(0, 1.545, 0, Math.PI / 2)], [tor(.445, .022, 6, 30, Math.PI), lea, M(0, 1.52, .02, Math.PI, Math.PI / 2, 0, 1, .95, 1)], [box(.13, .13, .03), gold, M(0, 1.74, .39, -.45, 0, Math.PI / 4)]);
   if (id === 'frog') for (const k of [-1, 1]) S.push([tor(.17, .042, 10, 26), t, M(k * .27, 1.93, -.02, -1.1, k * .2, 0)], [cyl(.155, .155, .05, 22), 0x9fe8ff, M(k * .27, 1.93, -.02, -1.1 + Math.PI / 2, 0, 0)], [box(.2, .05, .04), dk, M(0, 1.92, -.03)], [tor(.44, .03, 6, 30, Math.PI), lea, M(0, 1.62, -.03, Math.PI / 2 + .55, 0, 0, 1, 1, 1)]);
@@ -150,7 +167,23 @@ export function hatGeo(id, team) {
   if (id === 'penguin') S.push([cyl(.44, .34, .2, 34), t, M(0, 1.86, -.02)], [cyl(.35, .35, .09, 34), dk, M(0, 1.74, -.02)], [new THREE.CylinderGeometry(.42, .44, .03, 24, 1, false, -1, 2), 0x15161a, M(0, 1.7, .1, .22)], [box(.1, .1, .03), gold, M(0, 1.84, .37, -.2, 0, Math.PI / 4)], [tor(.35, .014, 6, 30), gold, M(0, 1.77, -.02, Math.PI / 2)]);
   if (id === 'goose') S.push(dome(.235, 1.8, 1.05, t, .07), [tor(.245, .03, 10, 36), dk, M(0, 1.83, .07, Math.PI / 2)], [cyl(.35, .35, .025, 40), t, M(0, 1.8, .07, -.06)], [tor(.35, .022, 8, 40), dk, M(0, 1.8, .07, Math.PI / 2 - .06)]); // a bowler, like every criminal mastermind
   if (id === 'goat') S.push(dome(.385, 1.6, .74, t, -.06), [tor(.388, .035, 8, 40), dk, M(0, 1.6, -.06, Math.PI / 2)], [box(.09, .3, .03), 0xfff4dc, M(0, 1.79, .2, -.85)], [box(.09, .3, .03), 0xfff4dc, M(0, 1.79, -.32, .85)]);
+  if (id === 'hamster') S.push([tor(.44, .055, 10, 44), t, M(0, 1.63, .01, Math.PI / 2 - .16, 0, 0, 1, .92, 1.4)], [box(.12, .1, .02), 0xfff4dc, M(0, 1.7, .425, -.2)], [cyl(.1, .075, .17, 18), 0xfffaf0, M(.1, 1.88, .02, 0, 0, -.12)], [tor(.05, .014, 6, 14), 0xfffaf0, M(.21, 1.87, .02, 0, 0, 0)], [cyl(.088, .088, .02, 18), 0x4a2410, M(.11, 1.963, .02, 0, 0, -.12)], [cyl(.103, .09, .06, 18), t, M(.1, 1.88, .02, 0, 0, -.12)]); // sweatband, plus an emergency coffee
+  if (id === 'octopus') S.push([cyl(.17, .235, .27, 30), t, M(.03, 2.17, -.12, -.12, 0, -.1)], [cyl(.04, .04, .03, 8), 0x1a1410, M(.045, 2.31, -.135)], [tube([V3(.045, 2.32, -.13), V3(.2, 2.33, -.08), V3(.25, 2.12, -.05)], .012, .012, 8, 6), 0x1a1410], [cyl(.03, .045, .12, 8), 0x1a1410, M(.25, 2.06, -.05)]); // the fez of a man with excellent prices
+  if (id === 'sloth') S.push(dome(.36, 1.62, .62, t, -.02), [new THREE.CylinderGeometry(.36, .4, .03, 24, 1, false, -1, 2), dk, M(0, 1.66, .16, .15)], [box(.2, .1, .02), 0xfff4dc, M(0, 1.74, .325, -.35)]);
   return bake(S);
 }
+// Campaign hats. Built one unit wide and sat on whatever kind of head turns up.
+const FIT = { pig: [1.78, 0, .4], frog: [1.64, -.02, .34], raccoon: [1.73, -.03, .36], kitten: [1.77, 0, .33], croc: [1.7, -.04, .32], penguin: [1.75, -.02, .35], goose: [1.83, .07, .23], goat: [1.76, -.06, .3], hamster: [1.75, 0, .37], octopus: [2.0, -.12, .31] };
+const PI = Math.PI;
+export const HATS = {
+  cone: { name: 'Traffic Cone', stars: 3, make: () => [[box(2.3, .16, 2.3), 0xff6a1a, M(0, .02, 0)], [cyl(.2, .95, 2.1, 30, 24), v => new THREE.Color((v.y > .55 && v.y < 1.02) || (v.y > 1.4 && v.y < 1.75) ? 0xffffff : 0xff6a1a), M(0, 1.1, 0)]] },
+  party: { name: 'Party Hat', stars: 6, make: t => [[cyl(.02, .9, 2, 30, 12), v => { const a = Math.sin(Math.atan2(v.z, v.x) * 2 + v.y * 8); return a > .3 ? new THREE.Color(0xffe14a) : t; }, M(0, .95, 0)], [sph(.26, 14, 10), 0xffffff, M(0, 2, 0)], [tor(.92, .08, 8, 30), 0xffffff, M(0, .02, 0, PI / 2)]] },
+  chef: { name: "Chef's Hat", stars: 9, make: () => [[cyl(.98, .95, .95, 34), 0xfafaf4, M(0, .42, 0)], ...[0, 1, 2, 3, 4, 5].map(i => [sph(.62, 18, 14), 0xffffff, M(Math.cos(i * 1.047) * .68, 1.2, Math.sin(i * 1.047) * .68)]), [sph(.85, 20, 14), 0xffffff, M(0, 1.42, 0)]] },
+  loo: { name: 'Toilet Roll', stars: 12, make: () => [[cyl(.95, .95, 1.45, 36), v => new THREE.Color(0xffffff).multiplyScalar(.93 + .07 * Math.sin(v.y * 30)), M(0, .74, 0)], [cyl(.36, .36, 1.47, 20), 0xb08a58, M(0, .74, 0)], [cyl(.3, .3, 1.49, 20), 0x2a1c10, M(0, .74, 0)], [box(.9, 1.7, .04), 0xffffff, M(.5, .1, .86, .08, .5, 0)]] },
+  prop: { name: 'Propeller Beanie', stars: 16, make: () => [[new THREE.SphereGeometry(1.06, 36, 16, 0, 6.2832, 0, 1.6), v => new THREE.Color([0xff4a4a, 0xffd23a, 0x3a8cff, 0x4ad06a][Math.floor((Math.atan2(v.z, v.x) / 6.2832 + .5) * 7.99) % 4]), M(0, -.05, 0, 0, 0, 0, 1, .8, 1)], [cyl(.05, .05, .5, 8), 0x8d949c, M(0, 1, 0)], [box(1.7, .05, .3), 0xff4a4a, M(0, 1.24, 0, .3, .5, 0)], [sph(.12), 0xffd23a, M(0, 1.28, 0)], [new THREE.CylinderGeometry(1.05, 1.15, .07, 24, 1, false, -1, 2), 0x3a8cff, M(0, 0, .45, .15)]] },
+  pine: { name: 'Pineapple', stars: 20, make: () => [[sph(1, 30, 22), v => new THREE.Color(0xe89a1a).multiplyScalar(.7 + .45 * Math.abs(Math.sin(v.y * 7 + Math.atan2(v.z, v.x) * 5) * Math.sin(v.y * 7 - Math.atan2(v.z, v.x) * 5))), M(0, .95, 0, 0, 0, 0, .95, 1.2, .95)], ...Array.from({ length: 13 }, (_, i) => [new THREE.ConeGeometry(.16, 1.2, 5), i % 2 ? 0x3f8a2c : 0x67b03c, M(Math.cos(i * 2.4) * .06 * (i % 5), 2.45, Math.sin(i * 2.4) * .06 * (i % 5), Math.sin(i * 2.4) * .09 * (i % 5 + 1), 0, -Math.cos(i * 2.4) * .09 * (i % 5 + 1))])] },
+  crown: { name: 'Slightly Stolen Crown', stars: 25, make: () => [[cyl(1.02, .95, .6, 36, 1), 0xf0b428, M(0, .3, 0)], ...Array.from({ length: 8 }, (_, i) => [new THREE.ConeGeometry(.3, .75, 4), 0xffc83a, M(Math.cos(i * .785) * .92, .85, Math.sin(i * .785) * .92, 0, -i * .785, 0, 1, 1, 1)]), ...Array.from({ length: 8 }, (_, i) => [sph(.13, 12, 8), [0xff3a5a, 0x3a9cff, 0x4ae07a][i % 3], M(Math.cos(i * .785) * 1, .32, Math.sin(i * .785) * 1)]), [sph(.85, 20, 12), 0x8a1a3a, M(0, .3, 0, 0, 0, 0, 1, .7, 1)]] },
+  biscuit: { name: 'The Great Biscuit', stars: 30, make: () => [[cyl(1.35, 1.35, .34, 40), 0xe0a458, M(0, 1.05, 0, 1.25)], [tor(1.32, .13, 8, 44), 0xc98a40, M(0, 1.05, 0, 1.25 + PI / 2)], ...Array.from({ length: 11 }, (_, i) => [sph(.15, 10, 8), 0x3a1c0c, M(0, 1.05, 0, 1.25).multiply(M(Math.cos(i * 2.4) * .33 * Math.sqrt(i + .3), .17, Math.sin(i * 2.4) * .33 * Math.sqrt(i + .3)))]), [cyl(.06, .3, .4, 10), 0xffd23a, M(0, -.02, 0)]] },
+};
 export const scarfGeo = team => bake([[tor(.255, .07, 10, 28), new THREE.Color(team), M(0, 1.09, .015, Math.PI / 2 + .1, 0, 0, 1, 1, .8)], [box(.13, .32, .04), new THREE.Color(team).multiplyScalar(.8), M(.12, .93, -.28, .35, 0, .25)], [tor(.355, .035, 6, 34), new THREE.Color(0x5a3a20), M(0, .76, 0, 1.05, .55, 0, 1, 1, 1)], ...[0, 1, 2, 3].map(i => [box(.09, .1, .07), new THREE.Color(0x7a5230), M(-.17 + i * .11, .93 - i * .1, .3 + (i === 1 || i === 2 ? .05 : 0), 0, 0, .7)])]);
 export { PARENT };

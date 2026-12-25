@@ -6,24 +6,25 @@ import { damp, clamp, rand } from './noise.js';
 export class Control {
   constructor(canvas) {
     this.c = canvas; this.cam = new THREE.PerspectiveCamera(50, 1, .3, 1800); this.keys = {}; this.mouse = { x: 0, y: 0, d: false }; this.yaw = 0; this.pitch = -.15; this.zoom = 21; this.pan = V3(); this.pos = V3(0, 20, 60); this.look = V3(); this.t = 0; this.zoom3 = 6; this.sens = 1;
-    addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (!e.repeat) this.down(e.code, e.key); this.keys[e.code] = true; });
+    addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (this.skip()) return; if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (!e.repeat) this.down(e.code, e.key); this.keys[e.code] = true; });
     addEventListener('keyup', e => { this.keys[e.code] = false; if (e.code === 'Enter' || e.code === 'KeyF') this.release(); }); addEventListener('blur', () => { this.keys = {}; });
     addEventListener('mousemove', e => { this.mouse.x = e.clientX; this.mouse.y = e.clientY; const G = this.G; if (!G || G.flat) { if (this.drag) { this.pan.x -= e.movementX * this.zoom * .0011; this.pan.y += e.movementY * this.zoom * .0011; } return; } if (document.pointerLockElement === canvas || this.rot || (this.noLock && e.target === canvas)) { this.yaw -= e.movementX * .0024 * this.sens; this.pitch = clamp(this.pitch - e.movementY * .0022 * this.sens, -1.25, .85); } });
-    canvas.addEventListener('mousedown', e => { const G = this.G; if (!G) return; if (e.button === 1) { this.drag = true; e.preventDefault(); return; } if (e.button === 2) { if (G.flat || document.pointerLockElement) G.ui.toggleArsenal(); else this.rot = true; return; }
-      if (G.state === 'intro') { G.stateT = 9; return; } if (!G.flat && document.pointerLockElement !== canvas && !this.noLock) { this.lock(); return; } this.press(); });
+    canvas.addEventListener('mousedown', e => { const G = this.G; if (!G || this.skip()) return; if (e.button === 1) { this.drag = true; e.preventDefault(); return; } if (e.button === 2) { if (G.flat || document.pointerLockElement) G.ui.toggleArsenal(); else this.rot = true; return; }
+      if (G.state === 'intro') { G.stateT = 99; return; } if (!G.flat && document.pointerLockElement !== canvas && !this.noLock) { this.lock(); return; } this.press(); });
     addEventListener('mouseup', e => { if (e.button === 1) this.drag = false; if (e.button === 2) this.rot = false; if (e.button === 0) this.release(); }); addEventListener('contextmenu', e => e.preventDefault());
     canvas.addEventListener('wheel', e => { const G = this.G; if (!G) return; if (G.flat) this.zoom = clamp(this.zoom * (1 + e.deltaY * .001), 16, 105); else this.zoom3 = clamp(this.zoom3 * (1 + e.deltaY * .001), 3, 22); e.preventDefault(); }, { passive: false });
     document.addEventListener('pointerlockerror', () => { this.noLock = true; });
   }
   lock() { try { const p = this.c.requestPointerLock(); p?.catch?.(() => { this.noLock = true; }); } catch { this.noLock = true; } }
+  skip() { const G = this.G; if (G?.state !== 'replay' || !G.rp) return false; G.rp.skip = 1; return true; }
   get mine() { const G = this.G; return G && G.state === 'play' && G.active?.team.human && !G.ui.blocked; }
   press() { const G = this.G; if (!this.mine) return; const W = WEAPONS[G.weapon]; if (W.kind === 'shot') { if (G.canFire) { G.charging = true; G.charge = 0; G.audio.charge(true); } } else G.fire(1, W.kind === 'target' ? this.targetPoint() : null); }
   release() { const G = this.G; if (G?.charging && G.active?.team.human) { G.audio.charge(false); G.fire(clamp(G.charge, .12, 1)); } }
   down(c) {
-    const G = this.G; if (!G) return; if (c === 'Escape' || c === 'KeyP') return G.ui.pause(); if (c === 'KeyQ' || c === 'Tab') return G.ui.toggleArsenal(); if (G.state === 'intro') { G.stateT = 9; return; } if (!this.mine) return;
+    const G = this.G; if (!G) return; if (c === 'Escape' || c === 'KeyP') return G.ui.pause(); if (c === 'KeyQ' || c === 'Tab') return G.ui.toggleArsenal(); if (G.state === 'intro') { G.stateT = 99; return; } if (!this.mine) return;
     const u = G.active; if (c === 'Space') { if (u.jet) return; if (u.ground) { const d = u.move.clone(); u.ground = false; u.v.copy(d).multiplyScalar(5.4); u.v.y = 9.6; u.m.bump(3); G.audio.sfx('jump', u.p); } }
     if (c === 'Enter' || c === 'KeyF') this.press(); if (/^Digit[1-5]$/.test(c)) { G.fuse = +c[5]; G.ui.weapon(G.weapon); G.audio.click(); }
-    if (c === 'KeyE' || c === 'KeyR') { const l = Object.keys(u.team.ammo).filter(w => u.team.ammo[w]); G.select(l[(l.indexOf(G.weapon) + (c === 'KeyE' ? 1 : l.length - 1)) % l.length]); }
+    if (c === 'KeyT') return G.taunt(); if (c === 'KeyE' || c === 'KeyR') { const l = Object.keys(u.team.ammo).filter(w => u.team.ammo[w]); G.select(l[(l.indexOf(G.weapon) + (c === 'KeyE' ? 1 : l.length - 1)) % l.length]); }
   }
   onTurn(u) { this.pan.set(0, 0, 0); if (this.touch && this.G.flat) { const foe = this.G.units.filter(x => !x.dead && x.team !== u.team).sort((a, b) => a.p.distanceTo(u.p) - b.p.distanceTo(u.p))[0]; this.mouse.x = innerWidth * (foe && foe.p.x < u.p.x ? .32 : .68); this.mouse.y = innerHeight * .34; } if (!this.G.flat) { const foe = this.G.units.filter(x => !x.dead && x.team !== u.team).sort((a, b) => a.p.distanceTo(u.p) - b.p.distanceTo(u.p))[0]; this.yaw = this.G.yawTo(foe?.p || V3(), u.p); this.yaw = foe ? Math.atan2(u.p.x - foe.p.x, u.p.z - foe.p.z) : this.yaw; this.pitch = -.12; } this.key = {}; }
   hurt() { this.G.pipe.hurt = 1; }
@@ -35,10 +36,10 @@ export class Control {
       let x = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0), z = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0);
       const st = this.stick; if (st) { const l = Math.hypot(st.x, st.y); if (G.flat) x = Math.abs(st.x) > .35 ? Math.sign(st.x) : 0; else if (l > .2) { x = st.x / l * Math.min(1, l * 1.25); z = -st.y / l * Math.min(1, l * 1.25); } }
       if (G.flat) u.move.set(x, 0, 0); else { const s = Math.sin(this.yaw), c = Math.cos(this.yaw); u.move.set(-s * z + c * x, 0, -c * z - s * x); if (u.move.length() > 1) u.move.normalize(); }
-      if (G.charging) u.move.set(0, 0, 0); u.jetUp = !!K.Space; u.reel = u.jetUp ? 1 : G.flat ? z : 0;
+      if (G.charging || u.m.dance > 0) u.move.set(0, 0, 0); u.jetUp = !!K.Space; u.reel = u.jetUp ? 1 : G.flat ? z : 0;
       if (G.state === 'play') {
         if (G.flat) { const r = this.ray(), t = -r.origin.z / r.direction.z, p = r.origin.clone().addScaledVector(r.direction, t).sub(u.center()); p.z = 0; if (p.length() > .3) G.aimDir.copy(p.normalize()); }
-        else { const el = clamp(this.pitch + .3, -1.1, 1.45), W = WEAPONS[G.weapon]; G.aimDir.copy(['gun', 'tongue', 'target', 'cone', 'hook'].includes(W.kind) ? this.convergent(u) : G.dirFrom(this.yaw + Math.PI, el)); }
+        else { const el = clamp(this.pitch + .3, -1.1, 1.45), W = WEAPONS[G.weapon]; G.aimDir.copy(['gun', 'tongue', 'target', 'cone', 'hook', 'swap'].includes(W.kind) ? this.convergent(u) : G.dirFrom(this.yaw + Math.PI, el)); }
         if (G.charging) { G.charge += dt * .72; if (G.charge >= 1) { G.charge = 1; this.release(); } }
       }
     } else if (u?.team.human) { u.move.set(0, 0, 0); u.jetUp = false; } // panel or pause open: let go of the controls

@@ -2,7 +2,7 @@
 // Voices and three.js never change under the same name, so those come straight from the saved copy.
 const CACHE = 'boomyard-1';
 const CORE = ['./', 'style.css', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'voices/manifest.json', 'vendor/three/build/three.module.js', 'vendor/three/build/three.core.js',
-  ...['ai', 'audio', 'biomes', 'control', 'critter', 'field', 'fx', 'game', 'lines', 'main', 'noise', 'post', 'props', 'sculpt', 'shared', 'sky', 'terrainmat', 'touch', 'ui', 'weapons', 'world'].map(f => `src/${f}.js`)];
+  ...['ai', 'audio', 'biomes', 'awards', 'campaign', 'control', 'critter', 'field', 'fx', 'game', 'lines', 'lines2', 'main', 'noise', 'post', 'props', 'replay', 'sculpt', 'shared', 'sky', 'terrainmat', 'touch', 'ui', 'weapons', 'world'].map(f => `src/${f}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('boomyard-') && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

@@ -4,9 +4,9 @@ export function makeSky(b, flat) {
   const s = b.sky, c = h => ({ value: new THREE.Color(h) });
   const m = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, toneMapped: false,
-    uniforms: { uSunDir: U.uSunDir, uTime: U.uTime, zen: c(s.zen), hor: c(s.hor), sun: c(s.sun), cl: c(s.cloudCol || 0xffffff), cd: c(s.cloudDark || 0x8899bb), amt: { value: s.cloud ?? .5 }, stars: { value: s.stars || 0 }, aur: { value: s.aurora || 0 }, sunI: { value: s.sunI ?? 1 }, gain: { value: s.gain ?? 1.2 }, earth: { value: s.earth ? (flat ? .15 : .235) : 0 } },
+    uniforms: { uSunDir: U.uSunDir, uTime: U.uTime, zen: c(s.zen), hor: c(s.hor), sun: c(s.sun), cl: c(s.cloudCol || 0xffffff), cd: c(s.cloudDark || 0x8899bb), amt: { value: s.cloud ?? .5 }, stars: { value: s.stars || 0 }, aur: { value: s.aurora || 0 }, sunI: { value: s.sunI ?? 1 }, gain: { value: s.gain ?? 1.2 }, tiles: { value: s.tiles || 0 }, earth: { value: s.earth ? (flat ? .15 : .235) : 0 } },
     vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*mat3(modelMatrix)*position,1.);gl_Position=p.xyww;}',
-    fragmentShader: GLSL + /* glsl */`varying vec3 d;uniform vec3 uSunDir,zen,hor,sun,cl,cd;uniform float uTime,amt,stars,aur,sunI,gain,earth;
+    fragmentShader: GLSL + /* glsl */`varying vec3 d;uniform vec3 uSunDir,zen,hor,sun,cl,cd;uniform float uTime,amt,stars,aur,sunI,gain,earth,tiles;
     void main(){vec3 v=normalize(d);float y=max(v.y,0.);float mu=max(dot(v,uSunDir),0.);
       vec3 c=mix(hor,zen,pow(y,.48));c=mix(c,sun,.55*pow(mu,5.)*(1.-y)*sunI);
       c+=sun*sunI*(pow(mu,900.)*22.+pow(mu,60.)*.55+pow(mu,9.)*.16);
@@ -22,6 +22,10 @@ export function makeSky(b, flat) {
       if(v.y>.0&&amt>0.){vec2 p=v.xz/(v.y+.12)*1.15+uTime*vec2(.004,.002);float n=fbm(p*1.3+fbm(p*2.3)*.55);float e=1.-amt*.62;float dn=smoothstep(e-.12,e+.22,n+.14);
         vec2 sd=normalize(uSunDir.xz+1e-4)*.14;float n2=fbm((p+sd)*1.3+fbm((p+sd)*2.3)*.55);float li=clamp(.55+(n-n2)*3.4,0.,1.);
         vec3 cc=mix(cd,cl,li)+sun*sunI*pow(mu,6.)*(.35+(1.-dn)*.9);c=mix(c,cc,dn*smoothstep(.0,.16,v.y)*.94);}
+      if(tiles>0.){float a=atan(v.x,-v.z),h=v.y/max(length(v.xz),.05);vec2 q=vec2(a*5.,h*5.),f=fract(q),e=min(f,1.-f);float g=smoothstep(.02,.05,min(e.x,e.y));vec3 t=mix(vec3(.62,.72,.70),vec3(.80,.92,.88),h21(floor(q)));t=mix(t,vec3(.95,.62,.45),step(.86,h21(floor(q)+3.)));t+=.09*smoothstep(.12,.05,e.y)*step(.5,f.y);
+        vec3 w=mix(vec3(.55,.5,.44),t,g);w=mix(w,vec3(.98,.88,.66),smoothstep(.79,.8,h));w=mix(w,vec3(.62,.36,.2),smoothstep(.78,.785,h)*(1.-smoothstep(.83,.835,h)));
+        for(int i=0;i<3;i++){float A=float(i)*2.0944;float d=a-A;d-=6.2832*floor((d+3.1416)/6.2832);vec2 p=vec2(d,h-.62)/vec2(.42,.36);vec2 b=abs(p);if(max(b.x,b.y)<1.){vec3 o=mix(vec3(.75,.93,1.),vec3(.3,.62,1.),clamp(p.y*.5+.5,0.,1.))*1.5;o=mix(o,vec3(1.6),smoothstep(.5,.62,fbm(p*2.+vec2(uTime*.01,0.))));o=mix(o,vec3(.25,.6,.2),smoothstep(.02,-.02,p.y+.55-.12*sin(p.x*5.+float(i))));float fr=min(1.-max(b.x,b.y),min(b.x,b.y));w=mix(vec3(1.,.97,.9),o,smoothstep(.035,.05,fr));}}
+        c=w*(.82+.18*smoothstep(-.1,.5,h));}
       c=mix(c,hor*.55,smoothstep(0.,-.4,v.y));
       gl_FragColor=vec4(c*gain,1.);}`
   });

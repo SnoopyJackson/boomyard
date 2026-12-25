@@ -1,3 +1,5 @@
+import { NAMES2, LINES2 } from './lines2.js';
+export { TALK } from './lines2.js';
 export const NAMES = {
   pig: ['Sir Oinksalot', 'Major Crackling', 'Hamlet', 'Trotsky', 'Private Rind', 'Chop Suey', 'Gen. Gammon', 'Colonel Lard', 'Swine Flew'],
   frog: ['Croaky McHop', 'Hopalong', 'Ribbert', 'Sgt. Slime', 'Toadally Dave', 'Warty Pete', 'Lily Padsworth', 'Leapold', 'Bogdan'],
@@ -12,6 +14,7 @@ export const NAMES = {
 // change a line and the game falls back to the browser's own voice for it.
 // Events: start, low (turn begins) / fire / hit, miss (own shot) / hurt, friendly, self (got hit by foe, friend, me)
 //         death, drown, crate, idle (skipped turn), heckle (enemy dawdles), win
+Object.assign(NAMES, NAMES2);
 export const LINES = {
   // A pompous old general whose war stories are all about lunch
   pig: {
@@ -150,5 +153,6 @@ export const LINES = {
     win: ["WE WON! AAAAAH! Happy one! That was a happy one!", "I'm eating the trophy! Nobody can stop me!", "Best war ever! Four stars! Not enough snacks!"],
   },
 };
+for (const k in LINES2) LINES[k] = { ...LINES[k], ...LINES2[k] };
 // Recording file name for a line
 export const voiceKey = (sp, s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return sp + '_' + h.toString(36); };

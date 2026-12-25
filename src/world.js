@@ -32,19 +32,38 @@ export class World {
     S.add(new THREE.HemisphereLight(b.sky.hor, b.under.c[1], .35));
     progress(.15, 'Piling up dirt'); await wait();
     const N = Math.round((this.flat ? 292 : 150) * this.k), f = this.field = new Field(this.flat ? { nx: N, ny: 128, nz: 23, s: .55, ox: -(N - 1) * .275, oy: -8, oz: -6.05, flat: true } : { nx: N, ny: 56, nz: N, s: 1, ox: -(N - 1) / 2, oy: -8, oz: -(N - 1) / 2 });
-    f.fill(this.flat ? this.shape2() : this.shape3());
+    f.fill(this.flat ? this.shape2() : this.shape3()); this.ships = []; if (b.gen.ships && !this.stage) this.launchShips();
     this.half = (this.flat ? 74 : 66) * this.k; if (this.stage) this.level3();
     progress(.45, 'Baking the scenery'); await wait();
-    this.mat = f.material = terrainMaterial(this.r, b, this.flat, this.q); f.buildAll(); S.add(f.group);
+    this.mat = f.material = terrainMaterial(this.r, b, this.flat, this.q); this.ships.forEach((s, i) => { this.mat.userData.ships[i].set(s.p.x, s.p.z, s.turn ? 1 : 0, 0); }); this.rig(); f.buildAll(); S.add(f.group);
     this.makeHeight(); this.water = makeWater(b, this.hTex, new THREE.Vector4(f.ox, this.flat ? -8 : f.oz, f.nx * f.s, this.flat ? 16 : f.nz * f.s)); S.add(this.water);
     this.backdrop();
     progress(.65, 'Planting suspicious bushes'); await wait();
     this.plant(); this.makeGrass(); progress(.8, 'Waking the troops'); await wait();
   }
+  // Ships are terrain too, so they can be blown full of holes and stood on
+  launchShips() {
+    const f = this.field, k = this.k, at = this.flat ? [[-61 * k, 0, 0], [61 * k, 0, 0]].concat(k > 1.2 ? [[0, 0, 0]] : []) : [[0, -57 * k, 0], [-57 * k, 8, 1], [30 * k, 52 * k, 0]];
+    for (const [x, z, turn] of at) {
+      const s = { p: V3(x, 0, z), turn, hp: 7.5, down: 0, t: 0 }; this.ships.push(s); f.region(s.p, 19, (i, d, wx, y, wz) => {
+        let l = wx - x, w = wz - z; if (turn) [l, w] = [w, l]; if (Math.abs(l) > 19 || Math.abs(w) > 11) return; if (y < -2.6 || Math.abs(l) > 15 || (!this.flat && Math.abs(w) > 7)) { f.d[i] = Math.min(f.d[i], -1.5); if (y > -2.6) return; } if (Math.abs(l) > 16.5) return;
+        const e = Math.abs(l) / 14.5, half = 5.4 * Math.sqrt(Math.max(.02, 1 - Math.pow(Math.max(0, l > 0 ? e : e * .72), 3))) * (.72 + .28 * Math.min(1, Math.max(0, (y + 3) / 6))), deck = l < -7.6 ? 6.4 : l > 10 ? 5.2 : 3.9, v = Math.min(deck - y, y + 2.6, 14.5 - Math.abs(l) - Math.max(0, 2 - y) * .5, this.flat ? 4 - Math.abs(w) : half - Math.abs(w)); f.d[i] = clamp(v, -4, 4);
+      });
+    }
+    f.dirty.clear();
+  }
+  rig() { for (const s of this.ships) { const G = s.G = new THREE.Group(); for (const p of makeProp('rig', this.id, 7 + s.p.x | 0)) { const m = new THREE.Mesh(p.geo, p.mat); m.castShadow = m.receiveShadow = true; G.add(m); } G.position.copy(s.p); if (s.turn) G.rotation.y = -Math.PI / 2; if (this.flat) G.position.z = -1.9; this.scene.add(G); } }
+  aboard(x, z, y = 0) { return this.ships?.find(s => { let l = x - s.p.x, w = z - s.p.z; if (s.turn) [l, w] = [w, l]; return Math.abs(l) < 15.5 && Math.abs(w) < 7.5 && y < 10; }); }
+  founder(s) { // one more voxel under the waves
+    const f = this.field, a = f.nx, x0 = Math.max(1, Math.floor((s.p.x - (s.turn ? 7 : 16) - f.ox) / f.s)), x1 = Math.min(a - 2, Math.ceil((s.p.x + (s.turn ? 7 : 16) - f.ox) / f.s)), z0 = this.flat ? 0 : Math.max(1, Math.floor((s.p.z - (s.turn ? 16 : 7) - f.oz) / f.s)), z1 = this.flat ? f.nz - 1 : Math.min(f.nz - 2, Math.ceil((s.p.z + (s.turn ? 16 : 7) - f.oz) / f.s)), top = Math.min(f.ny - 2, Math.ceil((12 - f.oy) / f.s));
+    for (let z = z0; z <= z1; z++) for (let y = 0; y <= top; y++) for (let x = x0; x <= x1; x++) { const i = x + a * (y + f.ny * z); f.d[i] = f.d[i + a]; f.dug[i] = f.dug[i + a]; }
+    const c = v => Math.floor(v / 20); for (let z = c(z0 - 1); z <= c(z1 + 1); z++) for (let y = 0; y <= c(top + 1); y++) for (let x = c(x0 - 1); x <= c(x1 + 1); x++) f.dirty.add(x + ',' + y + ',' + z); f.flush(); s.down += f.s; this.hDirty = true;
+    const q = this.mat.userData.ships[this.ships.indexOf(s)]; if (q) q.w = -s.down; s.G.position.y = -s.down; s.G.rotation.z = s.down * .022;
+  }
   // Bowl with a raised lip. d is the distance from the middle, 1 at the lip
   crater(c, d) { return d < 1 ? c.h * (1.3 * d * d - 1) : d < 1.7 ? c.h * .3 * (1 - smooth(1, 1.7, d)) : 0; }
   shape3() {
-    const n = this.no, g = this.b.gen, f = this.field, k = this.k, R = 66 * k, hs = new Float32Array(f.nx * f.nz).fill(NaN), r = this.rand, arches = [], blobs = [], pits = Array.from({ length: Math.round((g.crater || 0) * k * k) }, () => { const a = r() * 6.28, d = Math.sqrt(r()) * 54 * k, q = 4 + r() * r() * 12; return { x: Math.cos(a) * d, z: Math.sin(a) * d, r: q, h: q * .42 }; });
+    const n = this.no, g = this.b.gen, f = this.field, k = this.k * (g.isle || 1), R = 66 * k, hs = new Float32Array(f.nx * f.nz).fill(NaN), r = this.rand, arches = [], blobs = [], pits = Array.from({ length: Math.round((g.crater || 0) * k * k) }, () => { const a = r() * 6.28, d = Math.sqrt(r()) * 54 * k, q = 4 + r() * r() * 12; return { x: Math.cos(a) * d, z: Math.sin(a) * d, r: q, h: q * .42 }; });
     const H = (x, z) => {
       const rr = Math.hypot(x, z) / R + n.fbm2(x * .025, z * .025, 3) * .32, m = 1 - smooth(.5, 1, rr);
       const hill = n.fbm2(x * g.freq + 9, z * g.freq, 4) * 1.7 + .32, ri = Math.pow(Math.max(0, n.ridge2(x * .016 + 3, z * .016 - 8, 4)), 2.2);
@@ -66,7 +85,7 @@ export class World {
     };
   }
   shape2() {
-    const n = this.no, g = this.b.gen, r = this.rand, f = this.field, hs = [], isl = [], k = this.k, L = 74 * k, ni = Math.max(2, Math.round((3 + g.arch * .6) * k)), pits = Array.from({ length: Math.round((g.crater || 0) * .55 * k) }, () => { const q = 4 + r() * 8; return { x: (r() * 2 - 1) * 58 * k, r: q, h: q * .5 }; });
+    const n = this.no, g = this.b.gen, r = this.rand, f = this.field, hs = [], isl = [], k = this.k * (g.isle || 1), L = 74 * k, ni = Math.max(2, Math.round((3 + g.arch * .6) * k)), pits = Array.from({ length: Math.round((g.crater || 0) * .55 * k) }, () => { const q = 4 + r() * 8; return { x: (r() * 2 - 1) * 58 * k, r: q, h: q * .5 }; });
     const H = x => {
       const e = Math.abs(x) / L, m = 1 - smooth(.8, 1, e + n.n2(x * .05, 3) * .06);
       let h = -7 + m * (17 + n.fbm2(x * g.freq * 1.1 + 5, 1.7, 4) * g.amp * 2.5 + Math.pow(Math.max(0, n.ridge2(x * .02 + 9, 4.4, 3)), 2) * g.ridge * 1.5);
@@ -100,6 +119,9 @@ export class World {
     this.hTex.needsUpdate = true;
   }
   backdrop() { // distant land so the horizon is never empty
+    if (this.b.sky.tiles) { // somebody left the washing up out
+      const K = ['mug', 'donut', 'berry', 'candle', 'fork', 'macaron', 'mug', 'donut', 'berry', 'mug', 'macaron', 'candle']; this.back = { geometry: { dispose() { } } }; K.forEach((k, i) => { const a = i / K.length * 6.283 + .3, d = (this.flat ? 175 : 185) + (i % 3) * 38, s = 15 + (i * 7 % 4) * 4; for (const p of makeProp(k, this.id, 31 + i * 7)) { const m = new THREE.Mesh(p.geo, p.mat); m.position.set(Math.sin(a) * d, -4, Math.cos(a) * d); m.scale.setScalar(s); m.rotation.y = i * 2.3; this.scene.add(m); } }); return;
+    }
     const n = this.no, P = [], I = [], N = [], X = [], A = 220, R = 46, r0 = this.flat ? 120 : 190;
     const h = (r, a) => { const x = Math.cos(a) * r, z = Math.sin(a) * r, t = smooth(r0 * 1.1, r0 * 2.6, r), isle = n.fbm2(x * .004 + 40, z * .004, 3) * 2.2 + .12; return -9 + t * Math.max(0, isle + (r > 520 ? .35 : 0)) * (60 + 55 * Math.max(0, n.ridge2(x * .008, z * .008, 5))) * (this.flat && this.b.sky.earth ? .42 : 1) + n.fbm2(x * .03, z * .03, 4) * 8 * t; };
     for (let i = 0; i <= R; i++) for (let j = 0; j < A; j++) { const r = r0 * Math.pow(6, i / R), a = j / A * 6.28318, y = h(r, a); P.push(Math.cos(a) * r, y, Math.sin(a) * r); X.push(0, 1, 0); }
@@ -115,7 +137,7 @@ export class World {
       for (let v = 0; v < vars; v++) {
         const parts = makeProp(kind, this.id, this.seed % 1000 + v * 91 + kind.length), list = [];
         for (let i = 0, tries = 0; i < Math.ceil(n / vars) && tries < 400; tries++) {
-          let x = (r() * 2 - 1) * this.half, z = this.flat ? (!small ? -1.7 - r() * 1.3 : (r() < .5 ? -1 : 1) * (1.1 + r() * 1.9)) : (r() * 2 - 1) * this.half; const y = this.top(x, z); if (y < 1.6 || (this.stage && Math.hypot(x - this.stage.x, z - this.stage.z - 4) < (small ? 3.4 : 9))) continue;
+          let x = (r() * 2 - 1) * this.half, z = this.flat ? (!small ? -1.7 - r() * 1.3 : (r() < .5 ? -1 : 1) * (1.1 + r() * 1.9)) : (r() * 2 - 1) * this.half; const y = this.top(x, z); if (y < 1.6 || this.aboard(x, z) || (this.stage && Math.hypot(x - this.stage.x, z - this.stage.z - 4) < (small ? 3.4 : 9))) continue;
           const no = f.normal(x, y, z, V3()); if (no.y < (small ? .72 : .84)) continue;
           const s = (this.flat && tree ? .72 : 1) * (.75 + r() * .5), q = new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), V3(0, 1, 0).lerp(no, small ? .7 : .15).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), r() * 6.28));
           list.push({ p: V3(x, y - (small ? .03 : .16), z), q, s }); i++;
@@ -131,7 +153,7 @@ export class World {
     const r = this.rand, f = this.field, geo = grassGeometry(), mat = foliageMaterial({ grass: true }), cells = new Map(), A = new THREE.Color(g.c0), B = new THREE.Color(g.c1), n = (this.flat ? 17000 * this.k : 100000 * this.k * this.k) * g.n * this.q.grass, CS = this.flat ? 20 : 17;
     mat.roughness = .8;
     for (let i = 0; i < n; i++) {
-      const x = (r() * 2 - 1) * this.half, z = this.flat ? (r() * 2 - 1) * 4 : (r() * 2 - 1) * this.half; const y = this.top(x, z); if (y < 1.9) continue;
+      const x = (r() * 2 - 1) * this.half, z = this.flat ? (r() * 2 - 1) * 4 : (r() * 2 - 1) * this.half; const y = this.top(x, z); if (y < 1.9 || this.aboard(x, z)) continue;
       const no = f.normal(x, y, z, V3()); if (no.y < .74) continue; if (this.stage && Math.hypot(x - this.stage.x, z - this.stage.z - 5) < 8 && r() < .93) continue; const pt = this.no.fbm2(x * .06, z * .06 + 8, 3); if (pt < -.2 + r() * .12) continue;
       const k = Math.floor(x / CS) + ',' + Math.floor(z / CS); let c = cells.get(k); if (!c) cells.set(k, c = []);
       c.push({ p: V3(x, y - .05, z), no, s: g.h * (.65 + r() * .7 + pt * .7), c: A.clone().lerp(B, clamp(.42 + pt * .9 + r() * .4)) });
@@ -154,7 +176,7 @@ export class World {
       this.flying.push({ G, v, w: V3(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(9), t: 0, s: o.s });
     });
   }
-  explode(c, R, scorch = 1) { this.field.carve(c, R, scorch); this.clear(c, R); this.field.flush(); this.hDirty = true; U.uBlast.value.set(c.x, c.y, c.z, Math.min(2, R * .3)); }
+  explode(c, R, scorch = 1) { if (!this.noSink) { const s = this.aboard(c.x, c.z, c.y); if (s && !s.sunk) { s.hp -= R; if (s.hp <= 0) { s.sunk = 1; this.sinking = 1; this.onSink?.(s); } } } this.field.carve(c, R, scorch); this.clear(c, R); this.field.flush(); this.hDirty = true; U.uBlast.value.set(c.x, c.y, c.z, Math.min(2, R * .3)); }
   grow(c, R) { this.field.add(c, R); this.clear(c, R, .5); this.field.flush(); this.hDirty = true; }
   spot(used, min) { // a decent place to stand
     const f = this.field;
@@ -169,6 +191,7 @@ export class World {
     this.sky.position.copy(cam.position); U.uBlast.value.w *= Math.exp(-dt * 2.6);
     this.level += (this.targetLevel - this.level) * Math.min(1, dt * .8); this.water.position.y = this.level;
     if (Math.abs(this.level - (this.hLevel ?? 0)) > .3) { this.hLevel = this.level; this.hDirty = true; }
+    if (this.sinking && !this.noSink) { this.sinking = 0; for (const s of this.ships) if (s.sunk && s.down < 9.5) { this.sinking = 1; if ((s.t += dt) > .3) { s.t = 0; this.founder(s); } } }
     if (this.hDirty) { this.hDirty = false; this.updateHeight(); }
     if (!this.flat) this.unblock(cam);
     if (!this.flat) for (const m of this.grass) { const d = Math.max(0, m.boundingSphere.center.distanceTo(cam.position) - m.boundingSphere.radius); m.count = Math.ceil(m.userData.total * clamp(1.15 - d / 95, .22, 1)); }

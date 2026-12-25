@@ -69,13 +69,14 @@ export function terrainMaterial(r, b, flat, q = {}) {
   rts.forEach((q, i) => { uni['tA' + i] = { value: q[0].texture }; uni['tB' + i] = { value: q[1].texture }; });
   uni.uScale = { value: new THREE.Vector3(b.top.s || .16, b.side.s || .09, b.under.s || .14) };
   uni.uBeach = { value: new THREE.Color(b.beach) }; uni.uGlow = { value: new THREE.Color(b.glow || 0) }; uni.uBand = { value: b.band ?? .35 };
+  const ships = b.gen.ships ? 4 : 0; uni.uShip = { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, -99)) }; uni.uSoft = { value: b.sky.tiles ? 1 : 0 };
   uni.uTopMin = { value: b.topMin ?? .62 }; uni.uWet = { value: b.lava ? 0 : 1 };
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: 1 });
-  m.customProgramCacheKey = () => 'terrain' + !!q.lite;
+  m.userData.ships = uni.uShip.value; m.customProgramCacheKey = () => 'terrain' + !!q.lite + ships;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, uni, U);
     s.vertexShader = 'attribute vec3 aux;varying vec3 vW,vN,vAux;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;vN=normal;vAux=aux;');
-    s.fragmentShader = `varying vec3 vW,vN,vAux;uniform sampler2D tA0,tB0,tA1,tB1,tA2,tB2;uniform vec3 uScale,uBeach,uGlow,uSunDir;uniform float uBand,uTopMin,uTime,uCloud,uWet;\n` + GLSL + /* glsl */`
+    s.fragmentShader = `varying vec3 vW,vN,vAux;uniform sampler2D tA0,tB0,tA1,tB1,tA2,tB2;uniform vec3 uScale,uBeach,uGlow,uSunDir;uniform float uBand,uTopMin,uTime,uCloud,uWet,uSoft;uniform vec4 uShip[4];\n` + GLSL + /* glsl */`
       vec3 tN;float tR,tAO;vec3 tE;
       void tri(sampler2D A,sampler2D B,vec3 p,vec3 w,vec3 n,out vec4 a,out vec4 b,out vec3 nn){
         vec4 ax=texture2D(A,p.zy),ay=texture2D(A,p.xz),az=texture2D(A,p.xy);a=ax*w.x+ay*w.y+az*w.z;a.rgb*=a.rgb;
@@ -100,7 +101,10 @@ export function terrainMaterial(r, b, flat, q = {}) {
         a0.rgb*=.72+.62*mac;
         vec3 col=mix(a1.rgb,a0.rgb,k);tN=mix(n1,n0,k);tR=mix(b1.z,b0.z,k);float em=b1.w*(1.-k);
         float sh=(1.-smoothstep(1.1,2.6,vW.y+(mac2-.5)*2.))*(1.-smoothstep(.9,1.,vAux.x));col=mix(col,uBeach*(.65+.7*a2.a),sh*uWet);tN=mix(tN,n2,sh*uWet*.6);
-        float dg=smoothstep(.25,.6,vAux.x+(a2.a-.4)*.5);col=mix(col,a2.rgb*(.8+.4*mac2),dg);tN=mix(tN,n2,dg);tR=mix(tR,b2.z,dg);
+        float wd=0.;
+        ${ships ? `for(int i=0;i<4;i++){vec4 S=uShip[i];if(S.w<-50.)continue;vec2 l=vW.xz-S.xy;if(S.z>.5)l=l.yx;if(abs(l.x)<16.5&&abs(l.y)<7.5){wd=1.;float yy=vW.y-S.w;float dk=step(.6,n.y);vec2 p=mix(vec2(l.x,yy),l,dk);float r=p.y*1.7,id=floor(r),x=p.x*.22+h11(id)*3.;float g=min(smoothstep(0.,.09,fract(r))*smoothstep(1.,.91,fract(r)),smoothstep(0.,.012,min(fract(x),1.-fract(x))));
+          vec3 c=mix(vec3(.17,.075,.028),vec3(.36,.18,.07),h21(vec2(id,floor(x))+.5));c*=.72+.5*vn(vec2(p.x*1.2,r*9.));if(dk<.5&&yy>2.6&&yy<3.4)c=vec3(.62,.36,.05);if(dk<.5&&yy<.4)c*=vec3(.55,.62,.6);col=c*(.25+.75*g)*(.8+.4*a1.a);tN=normalize(n+vec3(0.,(1.-g)*.3,0.));tR=.62;em=0.;}}` : ''}
+        float dg=smoothstep(.25,.6,vAux.x+(a2.a-.4)*.5);${ships ? 'if(wd>.5){col=mix(col,vec3(.42,.25,.12)*(.4+1.1*vn3(vW*vec3(1.,7.,1.)*1.6)),dg);dg=0.;}' : ''}col=mix(col,a2.rgb*(.8+.4*mac2),dg);tN=mix(tN,n2,dg);tR=mix(tR,b2.z,dg);
         float sc=smoothstep(.75,1.,vAux.x+(mac2-.5)*.35);col*=mix(1.,.38,sc);
         em=max(em*(1.-dg*.4),0.);
         float wet=(1.-smoothstep(.1,.9,vW.y))*uWet;col*=mix(1.,.5,wet);tR=mix(tR,.22,wet*.8);
