@@ -77,7 +77,53 @@ export const TALK = {
   m10: ["This is it! The Goosefather himself! In a tank!", "I'm going to need more chips.", "Break the tank, save the biscuit, and go home heroes!"],
   won: [["They've done it! Mission complete!", "I never doubted them. I was asleep."], ["What a victory! Hats off to them!", "Hats on, actually. They've earned some."]],
   lost: [["Oh dear. That did not go to plan.", "There was a plan?"], ["We'll be right back after this disaster!", "Try again, loves. And maybe open your eyes."]],
+  // Second Helping
+  n1: ["About the biscuit I ate. Good news! We're going to bake a new one!", "We are. You are banned from the kitchen.", "First, the legendary paprika! It's on a planet made of paprika, so keep your mouth closed!"],
+  n2: ["Baron von Bland has landed! He wants all food to taste of nothing!", "I've eaten at his restaurant. I had the beige.", "Your weapons barely tickle him! So blow up the spice barrels at his feet!"],
+  n3: ["We need sugar, and the cheapest sugar is on a second-hand space station!", "It's cheap because it's leaking.", "Stay out of the coolant for five turns, while I argue about the price!"],
+  n4: ["The recipe is in three magic books, mysteriously scattered around a school!", "That's a library, Gavin.", "Collect all three! And if a book bites you, bite it back!"],
+  n5: ["The headmistress has caught us! She wants to see everyone in her office!", "I got detention once. Technically, I'm still in it.", "Hit her, and she'll vanish! So keep looking, and keep hitting!"],
+  n6: ["The bog folk will trade us butter for three small favours!", "It's going to be violence, isn't it?", "It's three small violences! Find everyone on the wanted board!"],
+  n7: ["Now we carry the dough to the great oven! It's a very long walk!", "Please tell me you didn't give it to the sloth.", "I gave it to the sloth! Get him to the flag!"],
+  n8: ["The dough is alive! It's enormous! And it says it's a lord!", "You left it with a sloth. It had time to go to university.", "It rises every round, unless you hit it! So hit it! Then bake it!"],
+  finale2: ["We did it! A brand new Great Biscuit! And I haven't even touched it!", "I know. I have.", "Doreen!"],
+  bagged: [["That's one! Two more to go!", "Don't lick it, Gavin."], ["Lovely grab! Just one left!", "You said that about the chips."]],
+  // Hello from the new maps
+  map_spice: ["Welcome to Paprika Prime, where even the sand is seasoning!", "I sneezed on the way in. There's a valley there now."],
+  map_station: ["Welcome to Layaway Station! Everything here is second-hand!", "Including the air. Somebody has definitely had this air before."],
+  map_academy: ["Welcome to Spellcheck Academy, home of the finest minds in magic!", "They've spelled academy with a K, Gavin. And a seven."],
+  map_bog: ["Welcome to Bounty Bog! Take a deep breath, Doreen!", "I did. I'd like to give it back."],
+  map_quest: ["An epic journey begins! All to return one library book!", "It's eight hundred years late. The fine is a castle."],
   finale: ["The Great Biscuit is saved! Peace at last!", "Gavin. Where's the biscuit?", "I got hungry, Doreen."],
 };
+// Said when a team's temper takes over (mood), and after an especially silly mistake (oops). See TEMPER in ai.js
+const MOOD = {
+  pig: [["You there! The big one! I shall defeat you, and then describe it at dinner!", "Always fight the strongest. That way, losing sounds impressive.", "Bring me your champion! And a chair. I shall fight him sitting down."], ["I pulled the pin and threw the pin.", "I read the instructions. They were for a kettle."]],
+  frog: [["You hurt my friend. I had a breathing exercise for this. I've forgotten it.", "I've tried calm. Calm didn't work. This is the other thing.", "My inner child is awake. He's got a rocket."], ["I let go too early. Story of my life.", "I trusted the wind. The wind has issues."]],
+  raccoon: [["Ooh, a box! Everybody cover me! Actually, everybody look away!", "I smell free stuff. Hold my other stuff.", "Always rob the weak ones first. It's not cruel, it's efficient."], ["I bought that aim second-hand.", "In my defence, the arrow on it was upside down."]],
+  kitten: [["You. You scratched me. I wrote it down. In your blood.", "I don't hold grudges. I raise them, like children.", "Remember what you did to me? I do. I've been staring at a wall about it."], ["That was practice. For your funeral.", "I pushed it off the edge to see what would happen. Nothing. Boring."]],
+  croc: [["I'm coming over! I just want to talk! With my mouth open!", "Hug time! Don't run! Everybody always runs!", "I work better up close. It's the breath."], ["I got nervous, and squeezed too hard. That's how I lost the hamster.", "Oh no. I pointed it at the wrong feelings."]],
+  penguin: [["Maintaining a safe distance, in line with company policy.", "I have calculated the wind, the angle, and your redundancy package.", "Phase one: stand far away. Phase two: remain far away."], ["There appears to be a typo in my aim.", "I carried the one. I should not have carried the one."]],
+  goose: [["You. Not them. Just you. All day.", "I've picked my favourite. It's not a compliment.", "Walk faster. I like it when they walk faster."], ["The bomb disobeyed me. I shall find its family.", "I looked away for one second, to hate somebody else."]],
+  goat: [["I'VE GOT NO PLAN, AND I'M ALREADY RUNNING!", "WATCH THIS! NOBODY HAS EVER WATCHED THIS!", "I ATE THE BRAKES!"], ["I PRESSED ALL THE BUTTONS! IT WAS ONE BUTTON!", "I had it backwards! And then I ate it!"]],
+  hamster: [["Okay! Running! Why am I running? Doesn't matter! Running!", "I've had an idea! No! It's gone! Doing it anyway!", "Left! Right! Left! I'm not dodging, this is just me now!"], ["I shot before I thought! I also think after I think!", "Too fast! I missed it AND I missed watching it!"]],
+  octopus: [["Today only! A completely different way to be hurt!", "Why use the same weapon twice, when I've got a whole van?", "New stock, friend! You're the demonstration."], ["That one's going back to the factory.", "Wrong arm. Sorry. They all look the same from here."]],
+};
+for (const k in MOOD) { (LINES2[k] ||= {}).mood = MOOD[k][0]; LINES2[k].oops = MOOD[k][1]; }
+// The bosses of the second campaign
+Object.assign(LINES2, {
+  bland: {
+    start: ["I have come to remove the flavour. All of it.", "Do you know my favourite colour? Water.", "I once tasted a crisp. I had to lie down.", "Life is a cracker, and I am the dry bit."], fire: ["Salt. Just a little. Don't get excited.", "Have some nothing!"], hit: ["Mmm. Adequate."], miss: ["That was too interesting. I shall do it worse."],
+    hurt: ["Is that seasoning? Get it off! GET IT OFF!", "I felt something! How dreadful!", "Ow. How very spicy of you."], death: ["I can taste... colours... oh no... it's delicious..."], drown: ["At last. Plain water."], win: ["Porridge for everyone. No sugar. No spoons."],
+  },
+  hiss: {
+    start: ["Sit down. Hands on desks. Paws where I can see them.", "There will be a test. The test is me.", "I've marked your homework. I marked it with my claws.", "Running in the corridor? That's detention. Breathing? Also detention."], fire: ["Surprise exam!", "Turn to page, duck!"], hit: ["See me after class. If you can still see."], miss: ["That was a trick question."],
+    hurt: ["You dare strike a teacher? In term time?", "That's coming off your final grade!", "You'll be writing lines for this! In blood! Neatly!"], death: ["Class... dismissed."], drown: ["Not... on the good robes!"], win: ["You have all failed. I'm so proud of me."],
+  },
+  dough: {
+    start: ["I have risen! And I shall rise again, in about forty minutes!", "Kneel before me! Or knead before me! Both are fine!", "They left me somewhere warm. That was their mistake.", "I'm not fat. I'm proving a point."], fire: ["Eat me!", "Let's roll!"], hit: ["Flattened! Oh, that brings back memories."], miss: ["I'm a little underdone today."],
+    hurt: ["You've knocked the air out of me! I'm mostly air!", "That's my crust!", "Stop poking me! I'll never be ready if you keep poking me!"], death: ["Is it hot in here... or am I... a biscuit?"], drown: ["No! I'll go soggy!"], win: ["All shall be bread!"],
+  },
+});
 const flat = Object.values(TALK).flatMap(t => Array.isArray(t[0]) ? t : [t]);
 LINES2.gavin = { talk: flat.flatMap(c => c.filter((_, i) => i % 2 === 0)) }; LINES2.doreen = { talk: flat.flatMap(c => c.filter((_, i) => i % 2)) };
