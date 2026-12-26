@@ -123,7 +123,7 @@ export class World {
       const K = ['mug', 'donut', 'berry', 'candle', 'fork', 'macaron', 'mug', 'donut', 'berry', 'mug', 'macaron', 'candle']; this.back = { geometry: { dispose() { } } }; K.forEach((k, i) => { const a = i / K.length * 6.283 + .3, d = (this.flat ? 175 : 185) + (i % 3) * 38, s = 15 + (i * 7 % 4) * 4; for (const p of makeProp(k, this.id, 31 + i * 7)) { const m = new THREE.Mesh(p.geo, p.mat); m.position.set(Math.sin(a) * d, -4, Math.cos(a) * d); m.scale.setScalar(s); m.rotation.y = i * 2.3; this.scene.add(m); } }); return;
     }
     const n = this.no, P = [], I = [], N = [], X = [], A = 220, R = 46, r0 = this.flat ? 120 : 190;
-    const h = (r, a) => { const x = Math.cos(a) * r, z = Math.sin(a) * r, t = smooth(r0 * 1.1, r0 * 2.6, r), isle = n.fbm2(x * .004 + 40, z * .004, 3) * 2.2 + .12; return -9 + t * Math.max(0, isle + (r > 520 ? .35 : 0)) * (60 + 55 * Math.max(0, n.ridge2(x * .008, z * .008, 5))) * (this.flat && this.b.sky.earth ? .42 : 1) + n.fbm2(x * .03, z * .03, 4) * 8 * t; };
+    const h = (r, a) => { const x = Math.cos(a) * r, z = Math.sin(a) * r, t = smooth(r0 * 1.1, r0 * 2.6, r), isle = n.fbm2(x * .004 + 40, z * .004, 3) * 2.2 + .12; return -9 + t * Math.max(0, isle + (r > 520 ? .35 : 0)) * (60 + 55 * Math.max(0, n.ridge2(x * .008, z * .008, 5))) * (this.b.sky.ring ? .3 : this.flat && this.b.sky.earth ? .42 : 1) + n.fbm2(x * .03, z * .03, 4) * 8 * t; };
     for (let i = 0; i <= R; i++) for (let j = 0; j < A; j++) { const r = r0 * Math.pow(6, i / R), a = j / A * 6.28318, y = h(r, a); P.push(Math.cos(a) * r, y, Math.sin(a) * r); X.push(0, 1, 0); }
     for (let i = 0; i < R; i++) for (let j = 0; j < A; j++) { const a = i * A + j, q = i * A + (j + 1) % A; I.push(a, q, a + A, q, q + A, a + A); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aux', new THREE.Float32BufferAttribute(X, 3)); g.setIndex(I); g.computeVertexNormals();
@@ -133,18 +133,18 @@ export class World {
   plant() {
     const r = this.rand, f = this.field, dens = this.q.props;
     for (const [kind, count] of Object.entries(this.b.props)) {
-      const small = ['flower', 'fern', 'shroomlet', 'shrub', 'bush'].includes(kind), tree = ['oak', 'jtree', 'palm', 'pine', 'deadtree', 'bigshroom'].includes(kind), vars = small ? 3 : 4, n = Math.round(count * dens * (this.flat ? (small ? .6 : .75) * this.k : 1.15 * this.k * this.k));
+      const small = ['flower', 'fern', 'shroomlet', 'shrub', 'bush'].includes(kind), tree = ['oak', 'jtree', 'palm', 'pine', 'deadtree', 'bigshroom', 'goldtree'].includes(kind), vars = small ? 3 : 4, n = Math.round(count * dens * (this.flat ? (small ? .6 : .75) * this.k : 1.15 * this.k * this.k));
       for (let v = 0; v < vars; v++) {
         const parts = makeProp(kind, this.id, this.seed % 1000 + v * 91 + kind.length), list = [];
         for (let i = 0, tries = 0; i < Math.ceil(n / vars) && tries < 400; tries++) {
           let x = (r() * 2 - 1) * this.half, z = this.flat ? (!small ? -1.7 - r() * 1.3 : (r() < .5 ? -1 : 1) * (1.1 + r() * 1.9)) : (r() * 2 - 1) * this.half; const y = this.top(x, z); if (y < 1.6 || this.aboard(x, z) || (this.stage && Math.hypot(x - this.stage.x, z - this.stage.z - 4) < (small ? 3.4 : 9))) continue;
           const no = f.normal(x, y, z, V3()); if (no.y < (small ? .72 : .84)) continue;
-          const s = (this.flat && tree ? .72 : 1) * (.75 + r() * .5), q = new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), V3(0, 1, 0).lerp(no, small ? .7 : .15).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), r() * 6.28));
+          const s = (this.flat && tree ? .72 : ['peppermill', 'spicejar', 'spiceheap'].includes(kind) && !this.flat ? 1.45 : 1) * (.75 + r() * .5), q = new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), V3(0, 1, 0).lerp(no, small ? .7 : .15).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), r() * 6.28));
           list.push({ p: V3(x, y - (small ? .03 : .16), z), q, s }); i++;
         }
         if (!list.length) continue;
         const ms = parts.map(p => { const m = new THREE.InstancedMesh(p.geo, p.mat, list.length); m.castShadow = kind !== 'flower' && kind !== 'shroomlet'; m.receiveShadow = true; if (p.mat.userData.depth) m.customDepthMaterial = p.mat.userData.depth; list.forEach((o, i) => m.setMatrixAt(i, new THREE.Matrix4().compose(o.p, o.q, V3(o.s, o.s, o.s)))); m.computeBoundingSphere(); m.boundingSphere.radius += 3; this.scene.add(m); return m; });
-        this.props.push({ kind, ms, list, small, tall: tree ? { oak: 5, jtree: 7, palm: 5, pine: 3.4, deadtree: 3, bigshroom: 5 }[kind] : 0 });
+        this.props.push({ kind, ms, list, small, tall: { oak: 5, jtree: 7, palm: 5, pine: 3.4, deadtree: 3, bigshroom: 5, goldtree: 5, peppermill: 2, dish: 2, neon: 2.4, snailhut: 2, snailstatue: 2 }[kind] || 0 });
       }
     }
   }

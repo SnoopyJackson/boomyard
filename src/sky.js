@@ -4,9 +4,9 @@ export function makeSky(b, flat) {
   const s = b.sky, c = h => ({ value: new THREE.Color(h) });
   const m = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, toneMapped: false,
-    uniforms: { uSunDir: U.uSunDir, uTime: U.uTime, zen: c(s.zen), hor: c(s.hor), sun: c(s.sun), cl: c(s.cloudCol || 0xffffff), cd: c(s.cloudDark || 0x8899bb), amt: { value: s.cloud ?? .5 }, stars: { value: s.stars || 0 }, aur: { value: s.aurora || 0 }, sunI: { value: s.sunI ?? 1 }, gain: { value: s.gain ?? 1.2 }, tiles: { value: s.tiles || 0 }, earth: { value: s.earth ? (flat ? .15 : .235) : 0 } },
+    uniforms: { uSunDir: U.uSunDir, uTime: U.uTime, zen: c(s.zen), hor: c(s.hor), sun: c(s.sun), cl: c(s.cloudCol || 0xffffff), cd: c(s.cloudDark || 0x8899bb), amt: { value: s.cloud ?? .5 }, stars: { value: s.stars || 0 }, aur: { value: s.aurora || 0 }, sunI: { value: s.sunI ?? 1 }, gain: { value: s.gain ?? 1.2 }, tiles: { value: s.tiles || 0 }, earth: { value: s.earth ? (flat ? .15 : .235) : 0 }, ring: { value: s.ring ? (flat ? .16 : .25) : 0 } },
     vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*mat3(modelMatrix)*position,1.);gl_Position=p.xyww;}',
-    fragmentShader: GLSL + /* glsl */`varying vec3 d;uniform vec3 uSunDir,zen,hor,sun,cl,cd;uniform float uTime,amt,stars,aur,sunI,gain,earth,tiles;
+    fragmentShader: GLSL + /* glsl */`varying vec3 d;uniform vec3 uSunDir,zen,hor,sun,cl,cd;uniform float uTime,amt,stars,aur,sunI,gain,earth,tiles,ring;
     void main(){vec3 v=normalize(d);float y=max(v.y,0.);float mu=max(dot(v,uSunDir),0.);
       vec3 c=mix(hor,zen,pow(y,.48));c=mix(c,sun,.55*pow(mu,5.)*(1.-y)*sunI);
       c+=sun*sunI*(pow(mu,900.)*22.+pow(mu,60.)*.55+pow(mu,9.)*.16);
@@ -17,6 +17,10 @@ export function makeSky(b, flat) {
             float l=vn3(o*2.1+3.)*.55+vn3(o*5.+9.)*.3+vn3(o*12.)*.15,w=vn3(o*vec3(2.6,5.,2.6)+20.+t)*.6+vn3(o*vec3(8.,13.,8.)+t*2.)*.4;
             vec3 g=mix(vec3(.015,.09,.34),mix(vec3(.07,.26,.06),vec3(.4,.3,.14),smoothstep(.55,.7,l)),smoothstep(.5,.54,l));g=mix(g,vec3(.85),smoothstep(.8,.9,abs(o.y)));g=mix(g,vec3(.95),smoothstep(.52,.72,w)*.9);
             float s=smoothstep(-.12,.35,dot(N,normalize(vec3(-.55,.35,.65))));c=g*(.03+1.9*s)+vec3(.15,.4,1.)*pow(1.-z,2.5)*(.2+s);}}}
+      if(ring>0.){vec3 E=normalize(vec3(.36,ring,-1.)),X=normalize(cross(vec3(0,1,0),E)),Y=cross(E,X);float f=dot(v,E);if(f>0.){vec2 q=vec2(dot(v,X),dot(v,Y))/.095;q=mat2(.94,.34,-.34,.94)*q;float r=length(q),e=length(q*vec2(1.,4.2));vec3 L=normalize(vec3(-.6,.45,.6));
+          if(r<1.){float z=sqrt(1.-r*r);vec3 N=vec3(q,z);float w=vn(vec2(q.y*9.+vn(q*4.)*1.2,3.));vec3 g=mix(vec3(.10,.42,.40),vec3(.95,.55,.30),w);c=g*(.04+1.25*smoothstep(-.1,.8,dot(N,L)))+vec3(.3,.9,.8)*pow(1.-z,3.)*.35;}
+          else c+=vec3(.2,.7,.65)*exp(-(r-1.)*8.)*.3;
+          float b=smoothstep(1.4,1.46,e)*smoothstep(2.35,2.25,e)*(.35+.65*vn(vec2(e*17.,1.)));if(r>1.||q.y<0.)c=mix(c,vec3(.95,.8,.62),b*.85);}}
       if(aur>0.&&v.y>.02){vec2 p=v.xz/(v.y+.25);float a=0.;for(int k=0;k<14;k++){float fk=float(k);vec2 q=p*(1.+fk*.045);float w=abs(fbm(q*1.1+vec2(uTime*.02,0.))-.5+.12*sin(q.x*1.5+uTime*.05));a+=smoothstep(.055,0.,w)*(1.-fk/14.);}
         c+=aur*a*.11*mix(vec3(.1,1.,.5),vec3(.5,.2,1.),clamp(v.y*1.5,0.,1.))*smoothstep(.02,.3,v.y);}
       if(v.y>.0&&amt>0.){vec2 p=v.xz/(v.y+.12)*1.15+uTime*vec2(.004,.002);float n=fbm(p*1.3+fbm(p*2.3)*.55);float e=1.-amt*.62;float dn=smoothstep(e-.12,e+.22,n+.14);
